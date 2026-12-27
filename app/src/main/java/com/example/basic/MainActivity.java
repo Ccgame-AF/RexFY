@@ -52,3 +52,6 @@ public class MainActivity extends AppCompatActivity {
             ContextCompat.startForegroundService(this, start);
             recording = true;
             button.setText("Stop Rekam");
+        }
+    }
+}
