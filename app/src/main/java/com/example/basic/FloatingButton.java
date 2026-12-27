@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.view.Gravity;
-import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -14,6 +14,7 @@ public class FloatingButton {
     private final Context context;
     private final WindowManager wm;
     private View view;
+    private WindowManager.LayoutParams params;
 
     public FloatingButton(Context context) {
         this.context = context;
@@ -26,28 +27,55 @@ public class FloatingButton {
         Button button = new Button(context);
         button.setText("Stop");
         button.setAllCaps(false);
-        button.setOnClickListener(v -> {
-            Intent stop = new Intent(context, RecordService.class);
-            stop.setAction(RecordService.ACTION_STOP);
-            context.startService(stop);
-            hide();
-        });
-        view = button;
 
         int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
 
-        WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+        params = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT);
-        params.gravity = Gravity.TOP | Gravity.END;
-        params.x = 20;
-        params.y = 200;
+        params.gravity = Gravity.TOP | Gravity.START;
+        params.x = 100;
+        params.y = 300;
 
+        final int[] start = new int[2];
+        final float[] touch = new float[2];
+        final boolean[] moved = new boolean[1];
+
+        button.setOnTouchListener((v, event) -> {
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    start[0] = params.x;
+                    start[1] = params.y;
+                    touch[0] = event.getRawX();
+                    touch[1] = event.getRawY();
+                    moved[0] = false;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    int dx = (int) (event.getRawX() - touch[0]);
+                    int dy = (int) (event.getRawY() - touch[1]);
+                    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) moved[0] = true;
+                    params.x = start[0] + dx;
+                    params.y = start[1] + dy;
+                    wm.updateViewLayout(view, params);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    if (!moved[0]) {
+                        Intent stop = new Intent(context, RecordService.class);
+                        stop.setAction(RecordService.ACTION_STOP);
+                        context.startService(stop);
+                        hide();
+                    }
+                    return true;
+            }
+            return false;
+        });
+
+        view = button;
         wm.addView(view, params);
     }
 
