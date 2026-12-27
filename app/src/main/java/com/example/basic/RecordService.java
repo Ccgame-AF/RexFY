@@ -31,8 +31,6 @@ public class RecordService extends Service {
     public static final String ACTION_STOP = "STOP";
     public static final String EXTRA_RESULT_CODE = "code";
     public static final String EXTRA_DATA = "data";
-    public static final String EXTRA_HEIGHT = "height";
-    public static final String EXTRA_FPS = "fps";
     private static final String CHANNEL_ID = "rekam";
 
     private MediaProjection projection;
@@ -74,10 +72,8 @@ public class RecordService extends Service {
 
         int code = intent.getIntExtra(EXTRA_RESULT_CODE, 0);
         Intent data = intent.getParcelableExtra(EXTRA_DATA);
-        int targetHeight = intent.getIntExtra(EXTRA_HEIGHT, 720);
-        int fps = intent.getIntExtra(EXTRA_FPS, 30);
         try {
-            startRecording(code, data, targetHeight, fps);
+            startRecording(code, data);
             if (Settings.canDrawOverlays(this)) {
                 floating = new FloatingButton(this);
                 floating.show();
@@ -89,23 +85,23 @@ public class RecordService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void startRecording(int code, Intent data, int targetHeight, int fps) throws IOException {
+    private void startRecording(int code, Intent data) throws IOException {
         MediaProjectionManager mpm = getSystemService(MediaProjectionManager.class);
         projection = mpm.getMediaProjection(code, data);
         projection.registerCallback(new MediaProjection.Callback() {}, null);
 
         DisplayMetrics metrics = getResources().getDisplayMetrics();
-        int screenW = metrics.widthPixels;
-        int screenH = metrics.heightPixels;
+        int width = metrics.widthPixels;
+        int height = metrics.heightPixels;
 
-        // Tinggi sesuai pilihan, lebar mengikuti rasio layar
-        int height = Math.min(targetHeight, Math.min(screenW, screenH));
-        int width = (int) ((double) screenW / screenH * height);
+        // Turunkan ke 720p supaya ringan
+        double scale = 720.0 / Math.min(width, height);
+        if (scale < 1.0) {
+            width = (int) (width * scale);
+            height = (int) (height * scale);
+        }
         width &= ~1;
         height &= ~1;
-
-        // Bitrate menyesuaikan resolusi dan FPS, minimal 1 Mbps
-        int bitrate = Math.max(1_000_000, (int) (width * height * fps * 0.07));
 
         String name = "rekam_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".mp4";
 
@@ -126,8 +122,8 @@ public class RecordService extends Service {
         recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
         recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
         recorder.setVideoSize(width, height);
-        recorder.setVideoFrameRate(fps);
-        recorder.setVideoEncodingBitRate(bitrate);
+        recorder.setVideoFrameRate(30);
+        recorder.setVideoEncodingBitRate(2_000_000);
         recorder.setOutputFile(pfd.getFileDescriptor());
         recorder.prepare();
 
