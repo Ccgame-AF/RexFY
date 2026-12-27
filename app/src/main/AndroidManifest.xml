@@ -7,6 +7,7 @@
 
     <application
         android:label="BasicApp"
+        android:icon="@drawable/ic_launcher"
         android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
