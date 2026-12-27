@@ -2,7 +2,9 @@ package com.example.basic;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -24,17 +26,32 @@ public class FloatingButton {
     public void show() {
         if (view != null) return;
 
+        float density = context.getResources().getDisplayMetrics().density;
+        int size = (int) (56 * density);
+
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(Color.parseColor("#2E9E5B"));
+
         Button button = new Button(context);
-        button.setText("Stop");
+        button.setBackground(bg);
+        button.setText("\u25A0");
+        button.setTextColor(Color.WHITE);
+        button.setTextSize(20);
         button.setAllCaps(false);
+        button.setPadding(0, 0, 0, 0);
+        button.setMinWidth(size);
+        button.setMinHeight(size);
+        button.setMinimumWidth(size);
+        button.setMinimumHeight(size);
 
         int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
 
         params = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                size,
+                size,
                 type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT);
