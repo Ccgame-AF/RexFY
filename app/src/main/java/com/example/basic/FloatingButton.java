@@ -13,6 +13,8 @@ import android.view.WindowManager;
 import android.widget.Button;
 
 public class FloatingButton {
+    public static boolean stoppedByButton = false;
+
     private final Context context;
     private final WindowManager wm;
     private View view;
@@ -82,6 +84,7 @@ public class FloatingButton {
                     return true;
                 case MotionEvent.ACTION_UP:
                     if (!moved[0]) {
+                        stoppedByButton = true;
                         Intent stop = new Intent(context, RecordService.class);
                         stop.setAction(RecordService.ACTION_STOP);
                         context.startService(stop);
