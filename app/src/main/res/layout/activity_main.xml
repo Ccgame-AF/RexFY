@@ -147,6 +147,8 @@
                 android:id="@+id/btnPickImage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/box_button"
                 android:text="Pilih Foto dari Galeri"
                 android:textAllCaps="false"
                 android:textColor="#EEEEEE" />
@@ -155,6 +157,8 @@
                 android:id="@+id/btnPickVideo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/box_button"
                 android:text="Pilih Video dari Galeri"
                 android:textAllCaps="false"
                 android:textColor="#EEEEEE" />
@@ -163,6 +167,8 @@
                 android:id="@+id/btnClearBg"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/box_button"
                 android:text="Hapus Latar"
                 android:textAllCaps="false"
                 android:textColor="#EEEEEE" />
@@ -187,79 +193,130 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Warna (kode hex, contoh 8CB31D)"
+                android:text="Warna"
                 android:textColor="#EEEEEE"
                 android:textSize="18sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Tulis 6 karakter kode warna, contoh 8CB31D. Setelah mengisi, tekan Simpan Warna."
+                android:textColor="#BBBBBB"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Warna teks (tulisan rexfy, info, github, tombol)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
 
             <EditText
                 android:id="@+id/colorText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Warna teks"
                 android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Isi tombol (tombol melayang, Mulai Rekam, github)"
                 android:textColor="#EEEEEE"
-                android:textColorHint="#888888" />
+                android:textSize="14sp" />
 
             <EditText
                 android:id="@+id/colorButtonBg"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Isi tombol"
                 android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Garis tombol (tepi tombol)"
                 android:textColor="#EEEEEE"
-                android:textColorHint="#888888" />
+                android:textSize="14sp" />
 
             <EditText
                 android:id="@+id/colorButtonStroke"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Garis tombol"
                 android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Isi kotak judul (kotak rexfy)"
                 android:textColor="#EEEEEE"
-                android:textColorHint="#888888" />
+                android:textSize="14sp" />
 
             <EditText
                 android:id="@+id/colorTitleBg"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Isi kotak judul"
                 android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Garis kotak judul (tepi kotak rexfy)"
                 android:textColor="#EEEEEE"
-                android:textColorHint="#888888" />
+                android:textSize="14sp" />
 
             <EditText
                 android:id="@+id/colorTitleStroke"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Garis kotak judul"
                 android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Isi kotak info (kotak teks dibuat oleh)"
                 android:textColor="#EEEEEE"
-                android:textColorHint="#888888" />
+                android:textSize="14sp" />
 
             <EditText
                 android:id="@+id/colorInfoBg"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Isi kotak info"
                 android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Garis kotak info (tepi kotak teks dibuat oleh)"
                 android:textColor="#EEEEEE"
-                android:textColorHint="#888888" />
+                android:textSize="14sp" />
 
             <EditText
                 android:id="@+id/colorInfoStroke"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Garis kotak info"
                 android:inputType="text"
-                android:textColor="#EEEEEE"
-                android:textColorHint="#888888" />
+                android:textColor="#EEEEEE" />
 
             <Button
                 android:id="@+id/btnSaveColors"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:background="@drawable/box_button"
                 android:text="Simpan Warna"
                 android:textAllCaps="false"
                 android:textColor="#EEEEEE" />
@@ -269,6 +326,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:background="@drawable/box_button"
                 android:text="Tutup"
                 android:textAllCaps="false"
                 android:textColor="#EEEEEE" />
