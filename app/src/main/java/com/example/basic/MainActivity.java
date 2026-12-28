@@ -2,7 +2,6 @@ package com.example.basic;
 
 import android.Manifest;
 import android.content.Intent;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
 import android.net.Uri;
@@ -205,7 +204,6 @@ public class MainActivity extends AppCompatActivity {
         }
         if (Prefs.bgIsVideo(this)) {
             bgVideo.setVisibility(View.VISIBLE);
-            // Video dimulai dari onSurfaceTextureAvailable
             if (bgVideo.isAvailable()) {
                 startVideo(new Surface(bgVideo.getSurfaceTexture()));
             }
@@ -259,8 +257,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadColorFields() {
-        colorText.setText(Prefs.color(this, Prefs.KEY_TEXT, Prefs.DEF_TEXT) == 0 ? "" :
-                hexOf(Prefs.color(this, Prefs.KEY_TEXT, Prefs.DEF_TEXT)));
+        colorText.setText(hexOf(Prefs.color(this, Prefs.KEY_TEXT, Prefs.DEF_TEXT)));
         colorButtonBg.setText(hexOf(Prefs.color(this, Prefs.KEY_BUTTON_BG, Prefs.DEF_BUTTON_BG)));
         colorButtonStroke.setText(hexOf(Prefs.color(this, Prefs.KEY_BUTTON_STROKE, Prefs.DEF_BUTTON_STROKE)));
         colorTitleBg.setText(hexOf(Prefs.color(this, Prefs.KEY_TITLE_BG, Prefs.DEF_TITLE_BG)));
@@ -300,15 +297,11 @@ public class MainActivity extends AppCompatActivity {
         button.setTextColor(text);
         overlayButton.setTextColor(text);
 
-        overlayButton.setBackground(box(
-                Prefs.color(this, Prefs.KEY_BUTTON_BG, Prefs.DEF_BUTTON_BG),
-                Prefs.color(this, Prefs.KEY_BUTTON_STROKE, Prefs.DEF_BUTTON_STROKE), 24, 3));
-        button.setBackground(box(
-                Prefs.color(this, Prefs.KEY_BUTTON_BG, Prefs.DEF_BUTTON_BG),
-                Prefs.color(this, Prefs.KEY_BUTTON_STROKE, Prefs.DEF_BUTTON_STROKE), 24, 3));
-        githubLink.setBackground(box(
-                Prefs.color(this, Prefs.KEY_BUTTON_BG, Prefs.DEF_BUTTON_BG),
-                Prefs.color(this, Prefs.KEY_BUTTON_STROKE, Prefs.DEF_BUTTON_STROKE), 24, 3));
+        int btnFill = Prefs.color(this, Prefs.KEY_BUTTON_BG, Prefs.DEF_BUTTON_BG);
+        int btnStroke = Prefs.color(this, Prefs.KEY_BUTTON_STROKE, Prefs.DEF_BUTTON_STROKE);
+        overlayButton.setBackground(box(btnFill, btnStroke, 24, 3));
+        button.setBackground(box(btnFill, btnStroke, 24, 3));
+        githubLink.setBackground(box(btnFill, btnStroke, 24, 3));
 
         titleText.setBackground(box(
                 Prefs.color(this, Prefs.KEY_TITLE_BG, Prefs.DEF_TITLE_BG),
@@ -319,14 +312,20 @@ public class MainActivity extends AppCompatActivity {
                 Prefs.color(this, Prefs.KEY_INFO_STROKE, Prefs.DEF_INFO_STROKE), 24, 3));
     }
 
+    // Kotak kaca: isi transparan dengan kilau terang di sudut kiri atas, garis tepi tipis
     private GradientDrawable box(int fill, int stroke, int radiusDp, int strokeDp) {
         float density = getResources().getDisplayMetrics().density;
-        GradientDrawable d = new GradientDrawable();
+        GradientDrawable d = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{withAlpha(0x55, 0xFFFFFF), withAlpha(0x22, fill)});
         d.setShape(GradientDrawable.RECTANGLE);
-        d.setColor(fill);
         d.setCornerRadius(radiusDp * density);
-        d.setStroke((int) (strokeDp * density), stroke);
+        d.setStroke((int) (strokeDp * density), withAlpha(0xB0, stroke));
         return d;
+    }
+
+    private static int withAlpha(int alpha, int rgb) {
+        return (alpha << 24) | (rgb & 0x00FFFFFF);
     }
 
     @Override
