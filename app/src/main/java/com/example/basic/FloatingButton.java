@@ -3,9 +3,7 @@ package com.example.basic;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -20,6 +18,7 @@ public class FloatingButton {
     private final WindowManager wm;
     private final Runnable onTap;
     private View view;
+    private Button button;
     private WindowManager.LayoutParams params;
 
     public FloatingButton(Context context, Runnable onTap) {
@@ -32,7 +31,7 @@ public class FloatingButton {
         return view != null;
     }
 
-    // recordingNow: true = tampil kotak (berhenti), false = tampil lingkaran (mulai)
+    // recordingNow: true = tampil tulisan waktu, false = lingkaran kosong
     public void show(boolean recordingNow) {
         if (view != null) return;
 
@@ -43,23 +42,12 @@ public class FloatingButton {
         circle.setShape(GradientDrawable.OVAL);
         circle.setColor(Color.parseColor("#1B1F1A"));
 
-        Drawable background;
-        if (recordingNow) {
-            GradientDrawable square = new GradientDrawable();
-            square.setShape(GradientDrawable.RECTANGLE);
-            square.setColor(Color.parseColor("#8CB31D"));
-            square.setCornerRadius(3 * density);
-            LayerDrawable layers = new LayerDrawable(new Drawable[]{circle, square});
-            int inset = (int) (18 * density);
-            layers.setLayerInset(1, inset, inset, inset, inset);
-            background = layers;
-        } else {
-            background = circle;
-        }
-
-        Button button = new Button(context);
-        button.setBackground(background);
-        button.setText("");
+        button = new Button(context);
+        button.setBackground(circle);
+        button.setText(recordingNow ? "00:00" : "");
+        button.setTextColor(Color.parseColor("#8CB31D"));
+        button.setTextSize(10);
+        button.setSingleLine(true);
         button.setPadding(0, 0, 0, 0);
         button.setMinWidth(size);
         button.setMinHeight(size);
@@ -101,23 +89,4 @@ public class FloatingButton {
                     params.y = start[1] + dy;
                     wm.updateViewLayout(view, params);
                     return true;
-                case MotionEvent.ACTION_UP:
-                    if (!moved[0] && onTap != null) {
-                        onTap.run();
-                    }
-                    return true;
-            }
-            return false;
-        });
-
-        view = button;
-        wm.addView(view, params);
-    }
-
-    public void hide() {
-        if (view != null) {
-            wm.removeView(view);
-            view = null;
-        }
-    }
-}
+                case Motion
