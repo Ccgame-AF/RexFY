@@ -89,4 +89,31 @@ public class FloatingButton {
                     params.y = start[1] + dy;
                     wm.updateViewLayout(view, params);
                     return true;
-                case Motion
+                case MotionEvent.ACTION_UP:
+                    if (!moved[0] && onTap != null) {
+                        onTap.run();
+                    }
+                    return true;
+            }
+            return false;
+        });
+
+        view = button;
+        wm.addView(view, params);
+    }
+
+    // Mengubah tulisan di dalam tombol, dipakai untuk menampilkan waktu rekam
+    public void setTimerText(String text) {
+        if (button != null) {
+            button.setText(text);
+        }
+    }
+
+    public void hide() {
+        if (view != null) {
+            wm.removeView(view);
+            view = null;
+            button = null;
+        }
+    }
+}
