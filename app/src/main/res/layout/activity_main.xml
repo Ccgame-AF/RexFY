@@ -6,8 +6,15 @@
     android:orientation="vertical">
 
     <Button
+        android:id="@+id/overlayButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Aktifkan Tombol Melayang" />
+
+    <Button
         android:id="@+id/recordButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
         android:text="Mulai Rekam" />
 </LinearLayout>
