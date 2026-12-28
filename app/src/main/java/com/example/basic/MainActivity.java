@@ -10,6 +10,9 @@ import android.widget.Button;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 public class MainActivity extends AppCompatActivity {
     private Button button;
@@ -18,6 +21,15 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Layar penuh: sembunyikan bar atas dan bar bawah
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowInsetsControllerCompat insets =
+                new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+        insets.hide(WindowInsetsCompat.Type.systemBars());
+        insets.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+
         setContentView(R.layout.activity_main);
         button = findViewById(R.id.recordButton);
         overlayButton = findViewById(R.id.overlayButton);
