@@ -18,7 +18,6 @@ import android.os.Environment;
 import android.os.IBinder;
 import android.os.ParcelFileDescriptor;
 import android.provider.MediaStore;
-import android.provider.Settings;
 import android.util.DisplayMetrics;
 import androidx.core.app.NotificationCompat;
 import java.io.IOException;
@@ -37,7 +36,6 @@ public class RecordService extends Service {
     private MediaRecorder recorder;
     private VirtualDisplay display;
     private ParcelFileDescriptor pfd;
-    private FloatingButton floating;
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -74,15 +72,19 @@ public class RecordService extends Service {
         Intent data = intent.getParcelableExtra(EXTRA_DATA);
         try {
             startRecording(code, data);
-            if (Settings.canDrawOverlays(this)) {
-                floating = new FloatingButton(this);
-                floating.show();
-            }
+            RecordState.isRecording = true;
+            startOverlay();
         } catch (Exception e) {
             stopRecording();
             stopSelf();
         }
         return START_NOT_STICKY;
+    }
+
+    private void startOverlay() {
+        Intent overlay = new Intent(this, OverlayService.class);
+        overlay.setAction(OverlayService.ACTION_SHOW);
+        startForegroundService(overlay);
     }
 
     private void startRecording(int code, Intent data) throws IOException {
@@ -134,10 +136,7 @@ public class RecordService extends Service {
     }
 
     private void stopRecording() {
-        if (floating != null) {
-            floating.hide();
-            floating = null;
-        }
+        RecordState.isRecording = false;
         if (recorder != null) {
             try {
                 recorder.stop();
