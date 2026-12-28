@@ -42,6 +42,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // Kalau rekaman dihentikan dari tombol melayang, ubah tampilan tombol di sini
+        if (FloatingButton.stoppedByButton) {
+            FloatingButton.stoppedByButton = false;
+            recording = false;
+            button.setText("Mulai Rekam");
+        }
+    }
+
+    @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_CAPTURE && resultCode == RESULT_OK) {
