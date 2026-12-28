@@ -41,13 +41,13 @@ public class FloatingButton {
 
         GradientDrawable circle = new GradientDrawable();
         circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(Color.parseColor("#2E9E5B"));
+        circle.setColor(Color.parseColor("#1B1F1A"));
 
         Drawable background;
         if (recordingNow) {
             GradientDrawable square = new GradientDrawable();
             square.setShape(GradientDrawable.RECTANGLE);
-            square.setColor(Color.WHITE);
+            square.setColor(Color.parseColor("#8CB31D");
             square.setCornerRadius(3 * density);
             LayerDrawable layers = new LayerDrawable(new Drawable[]{circle, square});
             int inset = (int) (18 * density);
