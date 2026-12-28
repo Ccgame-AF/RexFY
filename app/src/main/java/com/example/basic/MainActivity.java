@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.widget.Button;
+import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
@@ -20,6 +21,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         button = findViewById(R.id.recordButton);
         overlayButton = findViewById(R.id.overlayButton);
+        TextView githubLink = findViewById(R.id.githubLink);
 
         if (Build.VERSION.SDK_INT >= 33) {
             ActivityCompat.requestPermissions(this,
@@ -48,6 +50,12 @@ public class MainActivity extends AppCompatActivity {
                 Intent capture = new Intent(this, CaptureActivity.class);
                 startActivity(capture);
             }
+        });
+
+        githubLink.setOnClickListener(v -> {
+            Intent open = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://github.com/Ccgame-AF/basic-app/releases"));
+            startActivity(open);
         });
     }
 
