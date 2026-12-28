@@ -37,7 +37,7 @@ public class FloatingButton {
         if (view != null) return;
 
         float density = context.getResources().getDisplayMetrics().density;
-        int size = (int) (56 * density);
+        int size = (int) (37 * density);
 
         GradientDrawable circle = new GradientDrawable();
         circle.setShape(GradientDrawable.OVAL);
