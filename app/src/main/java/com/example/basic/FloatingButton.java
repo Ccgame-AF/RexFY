@@ -1,10 +1,11 @@
 package com.example.basic;
 
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -17,11 +18,10 @@ public class FloatingButton {
 
     private final Context context;
     private final WindowManager wm;
+    private final Runnable onTap;
     private View view;
     private WindowManager.LayoutParams params;
-    private final Runnable onTap;
 
-    // onTap dijalankan saat tombol ditekan tanpa digeser
     public FloatingButton(Context context, Runnable onTap) {
         this.context = context;
         this.wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
@@ -32,22 +32,34 @@ public class FloatingButton {
         return view != null;
     }
 
+    // recordingNow: true = tampil kotak (berhenti), false = tampil lingkaran (mulai)
     public void show(boolean recordingNow) {
         if (view != null) return;
 
         float density = context.getResources().getDisplayMetrics().density;
         int size = (int) (56 * density);
 
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(Color.parseColor("#2E9E5B"));
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(Color.parseColor("#2E9E5B"));
+
+        Drawable background;
+        if (recordingNow) {
+            GradientDrawable square = new GradientDrawable();
+            square.setShape(GradientDrawable.RECTANGLE);
+            square.setColor(Color.WHITE);
+            square.setCornerRadius(3 * density);
+            LayerDrawable layers = new LayerDrawable(new Drawable[]{circle, square});
+            int inset = (int) (18 * density);
+            layers.setLayerInset(1, inset, inset, inset, inset);
+            background = layers;
+        } else {
+            background = circle;
+        }
 
         Button button = new Button(context);
-        button.setBackground(bg);
-        button.setText(recordingNow ? "\u25A0" : "\u25CF");
-        button.setTextColor(Color.WHITE);
-        button.setTextSize(20);
-        button.setAllCaps(false);
+        button.setBackground(background);
+        button.setText("");
         button.setPadding(0, 0, 0, 0);
         button.setMinWidth(size);
         button.setMinHeight(size);
