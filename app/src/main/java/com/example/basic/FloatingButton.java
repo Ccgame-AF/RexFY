@@ -19,13 +19,20 @@ public class FloatingButton {
     private final WindowManager wm;
     private View view;
     private WindowManager.LayoutParams params;
+    private final Runnable onTap;
 
-    public FloatingButton(Context context) {
+    // onTap dijalankan saat tombol ditekan tanpa digeser
+    public FloatingButton(Context context, Runnable onTap) {
         this.context = context;
         this.wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+        this.onTap = onTap;
     }
 
-    public void show() {
+    public boolean isShowing() {
+        return view != null;
+    }
+
+    public void show(boolean recordingNow) {
         if (view != null) return;
 
         float density = context.getResources().getDisplayMetrics().density;
@@ -37,7 +44,7 @@ public class FloatingButton {
 
         Button button = new Button(context);
         button.setBackground(bg);
-        button.setText("\u25A0");
+        button.setText(recordingNow ? "\u25A0" : "\u25CF");
         button.setTextColor(Color.WHITE);
         button.setTextSize(20);
         button.setAllCaps(false);
@@ -83,12 +90,8 @@ public class FloatingButton {
                     wm.updateViewLayout(view, params);
                     return true;
                 case MotionEvent.ACTION_UP:
-                    if (!moved[0]) {
-                        stoppedByButton = true;
-                        Intent stop = new Intent(context, RecordService.class);
-                        stop.setAction(RecordService.ACTION_STOP);
-                        context.startService(stop);
-                        hide();
+                    if (!moved[0] && onTap != null) {
+                        onTap.run();
                     }
                     return true;
             }
