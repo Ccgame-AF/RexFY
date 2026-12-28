@@ -57,18 +57,20 @@ public class OverlayService extends Service {
         if (floating == null) {
             floating = new FloatingButton(this, this::onButtonTap);
         }
-        if (!floating.isShowing()) {
-            floating.show(RecordState.isRecording);
-        }
+        // Gambar ulang tombol supaya sesuai status rekaman terbaru
+        floating.hide();
+        floating.show(RecordState.isRecording);
         return START_STICKY;
     }
 
     private void onButtonTap() {
         if (RecordState.isRecording) {
-            // Berhenti merekam
+            // Berhenti merekam, lalu kembalikan tombol ke lingkaran
             Intent stop = new Intent(this, RecordService.class);
             stop.setAction(RecordService.ACTION_STOP);
             startService(stop);
+            floating.hide();
+            floating.show(false);
         } else {
             // Mulai merekam lewat layar transparan yang menampilkan pop-up izin
             Intent capture = new Intent(this, CaptureActivity.class);
