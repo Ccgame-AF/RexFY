@@ -16,6 +16,9 @@ public class OverlayService extends Service {
     public static final String ACTION_HIDE = "HIDE";
     private static final String CHANNEL_ID = "overlay";
 
+    // true selama tombol melayang sedang tampil, dipakai tombol on/off di aplikasi
+    public static volatile boolean running = false;
+
     private FloatingButton floating;
 
     @Override
@@ -29,6 +32,7 @@ public class OverlayService extends Service {
 
         if (ACTION_HIDE.equals(intent.getAction())) {
             if (floating != null) floating.hide();
+            running = false;
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -50,6 +54,7 @@ public class OverlayService extends Service {
         }
 
         if (!Settings.canDrawOverlays(this)) {
+            running = false;
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -60,6 +65,7 @@ public class OverlayService extends Service {
         // Gambar ulang tombol supaya sesuai status rekaman terbaru
         floating.hide();
         floating.show(RecordState.isRecording);
+        running = true;
         return START_STICKY;
     }
 
@@ -82,6 +88,7 @@ public class OverlayService extends Service {
     @Override
     public void onDestroy() {
         if (floating != null) floating.hide();
+        running = false;
         super.onDestroy();
     }
 }
