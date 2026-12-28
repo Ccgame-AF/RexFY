@@ -60,7 +60,7 @@ public class MainActivity extends AppCompatActivity {
 
         githubLink.setOnClickListener(v -> {
             Intent open = new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://github.com/Ccgame-AF/basic-app/releases"));
+                    Uri.parse("https://github.com/Ccgame-AF/RexFY/releases"));
             startActivity(open);
         });
     }
