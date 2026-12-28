@@ -28,8 +28,14 @@ public class MainActivity extends AppCompatActivity {
                     new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
         }
 
-        // Tombol ini hanya menyalakan tombol melayang, rekaman dimulai dari tombol itu
+        // Tombol on/off: nyalakan atau matikan tombol melayang
         overlayButton.setOnClickListener(v -> {
+            if (OverlayService.running) {
+                Intent hide = new Intent(this, OverlayService.class);
+                hide.setAction(OverlayService.ACTION_HIDE);
+                startService(hide);
+                return;
+            }
             if (!Settings.canDrawOverlays(this)) {
                 Intent perm = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         Uri.parse("package:" + getPackageName()));
