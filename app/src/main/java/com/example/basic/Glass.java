@@ -78,7 +78,7 @@ public class Glass {
     private static int glassBlur = 4;
     private static float disperse = 0.2f;
 
-    // Mengambil gambar video tiap 150 ms untuk latar kaca
+    // Mengambil gambar video tiap 50 ms (20 kali sedetik) untuk latar kaca
     private static final Runnable tick = new Runnable() {
         @Override
         public void run() {
@@ -91,7 +91,7 @@ public class Glass {
                     invalidateHosts();
                 }
             }
-            handler.postDelayed(this, 150);
+            handler.postDelayed(this, 50); // 20 kali sedetik
         }
     };
 
