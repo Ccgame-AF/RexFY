@@ -301,7 +301,7 @@ public class MainActivity extends AppCompatActivity {
 
     // Blur latar (Android 12 ke atas)
     private void applyBlur() {
-        int radius = Prefs.blur(this);
+        int radius = Math.max(1, Prefs.blur(this));
         if (Build.VERSION.SDK_INT >= 31) {
             float r = radius * 1.0f;
             bgImage.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(r, r,
