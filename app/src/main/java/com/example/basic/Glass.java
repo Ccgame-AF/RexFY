@@ -27,25 +27,38 @@ import java.util.List;
 
 public class Glass {
     // Shader kaca: kedalaman, refleksi, dan tepi diatur dari pengaturan
+    // Shader kaca: tepi membias, warna pelangi, dan kilau
     private static final String SKSL =
             "uniform shader background;\n" +
             "uniform float2 size;\n" +
             "uniform float depth;\n" +
             "uniform float shine;\n" +
             "uniform float edge;\n" +
+            "uniform float radius;\n" +
+            "uniform float disperse;\n" +
             "uniform float4 tint;\n" +
+            "float box(float2 p, float2 b, float r) {\n" +
+            "  float2 q = abs(p) - b + r;\n" +
+            "  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;\n" +
+            "}\n" +
             "half4 main(float2 coord) {\n" +
-            "    float2 uv = coord / size;\n" +
-            "    float2 d = uv - 0.5;\n" +
-            "    float e = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));\n" +
-            "    float rim = 1.0 - smoothstep(0.0, edge, e);\n" +
-            "    float2 shift = -d * rim * depth * size;\n" +
-            "    float4 c = background.eval(coord + shift);\n" +
-            "    float3 rgb = mix(c.rgb, tint.rgb, tint.a);\n" +
-            "    float glow = (1.0 - uv.y) * shine * 0.25 * rim;\n" +
-            "    rgb += glow;\n" +
-            "    return half4(half3(rgb), 1.0);\n" +
-            "}";
+            "  float2 b = size * 0.5;\n" +
+            "  float2 p = coord - b;\n" +
+            "  float r = min(radius, min(b.x, b.y));\n" +
+            "  float band = max(1.0, edge * min(size.x, size.y) * 2.0);\n" +
+            "  float rim = clamp(1.0 + box(p, b, r) / band, 0.0, 1.0);\n" +
+            "  float2 n = float2(box(p + float2(1.0, 0.0), b, r) - box(p - float2(1.0, 0.0), b, r),\n" +
+            "                    box(p + float2(0.0, 1.0), b, r) - box(p - float2(0.0, 1.0), b, r));\n" +
+            "  n = normalize(n + float2(0.0001));\n" +
+            "  float2 bend = -n * rim * rim * depth * 12.0 * band;\n" +
+            "  float3 rgb = float3(background.eval(coord + bend * (1.0 + disperse)).r,\n" +
+            "                      background.eval(coord + bend).g,\n" +
+            "                      background.eval(coord + bend * (1.0 - disperse)).b);\n" +
+            "  rgb = mix(rgb, tint.rgb, tint.a);\n" +
+            "  float light = abs(dot(n, float2(-0.6, -0.8)));\n" +
+            "  rgb += rim * rim * rim * rim * light * shine * 0.8;\n" +
+            "  return half4(half3(rgb), 1.0);\n" +
+            "}\n";
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
     private static final List<View> hosts = new ArrayList<>();
@@ -62,7 +75,8 @@ public class Glass {
     private static float reflect = 0.5f;
     private static float edge = 0.2f;
     private static float tintAmount = 0.0f;
-    private static int glassBlur = 20;
+    private static int glassBlur = 4;
+    private static float disperse = 0.2f;
 
     // Mengambil gambar video tiap 150 ms untuk latar kaca
     private static final Runnable tick = new Runnable() {
@@ -74,7 +88,8 @@ public class Glass {
                 Bitmap b = tv.getBitmap(frameW(), frameH());
                 if (b != null) {
                     frame = b;
-                    invalidateHosts();
+                    disperse = Prefs.glass(c, Prefs.KEY_GLASS_DISPERSE, Prefs.DEF_GLASS_DISPERSE) / 200f;
+        invalidateHosts();
                 }
             }
             handler.postDelayed(this, 150);
@@ -203,6 +218,12 @@ public class Glass {
                 drawRefracted(canvas, bounds.width(), bounds.height());
             }
 
+            else {
+                fillPaint.setStyle(Paint.Style.FILL);
+                fillPaint.setColor(withAlpha(0x66, fill));
+                canvas.drawPath(path, fillPaint);
+            }
+
             // 2. Garis tepi tipis dengan warna kotak, memudar ke bawah
             strokePaint.setStyle(Paint.Style.STROKE);
             strokePaint.setStrokeWidth(strokePx);
@@ -231,6 +252,8 @@ public class Glass {
             rs.setFloatUniform("depth", depth);
             rs.setFloatUniform("shine", reflect);
             rs.setFloatUniform("edge", edge);
+            rs.setFloatUniform("radius", radius);
+            rs.setFloatUniform("disperse", disperse);
             rs.setFloatUniform("tint",
                     Color.red(fill) / 255f,
                     Color.green(fill) / 255f,

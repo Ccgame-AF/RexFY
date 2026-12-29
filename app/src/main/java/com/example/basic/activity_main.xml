@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_gradient">
+
+    <ImageView
+        android:id="@+id/bgImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <TextureView
+        android:id="@+id/bgVideo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <FrameLayout android:id="@+id/mainContent" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:padding="20dp">
+
+        <TextView android:id="@+id/titleText" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="48dp" android:paddingHorizontal="40dp" android:paddingVertical="10dp"
+            android:text="rexfy" android:textColor="#EEEEEE" android:textSize="28sp" android:textStyle="bold" />
+
+        <TextView android:id="@+id/infoText" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_gravity="center" android:padding="20dp"
+            android:lineSpacingMultiplier="1.3" android:textColor="#EEEEEE" android:textSize="15sp"
+            android:text="Dibuat oleh Fazlon, dibantu Claude.\n\nRekam layar ringan untuk HP lama.\nDibuat pada Desember 2026, dirilis versi 1.0.\n\nCocok untuk semua chip, termasuk yang low end atau lama." />
+
+        <Button android:id="@+id/recordButton" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:visibility="gone" />
+
+        <LinearLayout android:id="@+id/dock" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="bottom|center_horizontal"
+            android:orientation="horizontal" android:padding="10dp">
+            <Button android:id="@+id/overlayButton" android:layout_width="76dp" android:layout_height="76dp"
+                android:layout_margin="6dp" android:gravity="center" android:padding="0dp"
+                android:clickable="true" android:focusable="true" android:text="●"
+                android:textColor="#EEEEEE" android:textSize="28sp" android:stateListAnimator="@null" />
+            <TextView android:id="@+id/githubLink" android:layout_width="76dp" android:layout_height="76dp"
+                android:layout_margin="6dp" android:gravity="center" android:padding="0dp"
+                android:clickable="true" android:focusable="true" android:text="&lt;/&gt;"
+                android:textColor="#EEEEEE" android:textSize="28sp" />
+            <TextView android:id="@+id/settingsButton" android:layout_width="76dp" android:layout_height="76dp"
+                android:layout_margin="6dp" android:gravity="center" android:padding="0dp"
+                android:clickable="true" android:focusable="true" android:text="⚙"
+                android:textColor="#EEEEEE" android:textSize="28sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <ScrollView
+        android:id="@+id/settingsPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#E60A0C09"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="24dp"
+            android:paddingRight="24dp"
+            android:paddingTop="88dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pengaturan"
+                android:textColor="#EEEEEE"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Latar"
+                android:textColor="#EEEEEE"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnPickImage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/box_button"
+                android:text="Pilih Foto dari Galeri"
+                android:textAllCaps="false"
+                android:textColor="#EEEEEE" />
+
+            <Button
+                android:id="@+id/btnPickVideo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/box_button"
+                android:text="Pilih Video dari Galeri"
+                android:textAllCaps="false"
+                android:textColor="#EEEEEE" />
+
+            <Button
+                android:id="@+id/btnClearBg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/box_button"
+                android:text="Hapus Latar"
+                android:textAllCaps="false"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Blur latar"
+                android:textColor="#EEEEEE"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/blurSeek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="25"
+                android:progress="12" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Liquid glass"
+                android:textColor="#EEEEEE"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Kedalaman (seberapa kuat latar dibelokkan)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/glassDepth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="60" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Refleksi (kilau di tepi atas)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/glassReflect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="50" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Ketebalan tepi"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/glassEdge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="40" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Tint (warna dari kotak, 0 sampai 100)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/glassTint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="0" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Blur kaca"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/glassBlur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="20" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="Warna pelangi di tepi"
+                android:textColor="#EEEEEE" android:textSize="14sp" />
+
+            <SeekBar android:id="@+id/glassDisperse" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:max="100" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Warna (kode hex, contoh 8CB31D)"
+                android:textColor="#EEEEEE"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Tulis 6 karakter kode warna, contoh 8CB31D. Setelah mengisi, tekan Simpan Warna."
+                android:textColor="#BBBBBB"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Warna teks (tulisan rexfy, info, github, tombol)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/colorText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Isi tombol (tombol melayang, Mulai Rekam, github)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/colorButtonBg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Garis tombol (tepi tombol)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/colorButtonStroke"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Isi kotak judul (kotak rexfy)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/colorTitleBg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Garis kotak judul (tepi kotak rexfy)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/colorTitleStroke"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Isi kotak info (kotak teks dibuat oleh)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/colorInfoBg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Garis kotak info (tepi kotak teks dibuat oleh)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/colorInfoStroke"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:textColor="#EEEEEE" />
+
+            <Button
+                android:id="@+id/btnSaveColors"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/box_button"
+                android:text="Simpan Warna"
+                android:textAllCaps="false"
+                android:textColor="#EEEEEE" />
+
+            <Button
+                android:id="@+id/btnClosePanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/box_button"
+                android:text="Tutup"
+                android:textAllCaps="false"
+                android:textColor="#EEEEEE" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

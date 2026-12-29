@@ -38,7 +38,9 @@ public class Prefs {
     public static final int DEF_GLASS_REFLECT = 50;
     public static final int DEF_GLASS_EDGE = 40;
     public static final int DEF_GLASS_TINT = 0;
-    public static final int DEF_GLASS_BLUR = 20;
+    public static final int DEF_GLASS_BLUR = 4;
+    public static final String KEY_GLASS_DISPERSE = "glass_disperse";
+    public static final int DEF_GLASS_DISPERSE = 40;
 
     private static SharedPreferences sp(Context c) {
         return c.getSharedPreferences(NAME, Context.MODE_PRIVATE);

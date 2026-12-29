@@ -170,6 +170,17 @@ public class MainActivity extends AppCompatActivity {
         });
 
         setupGlassSliders();
+        SeekBar disperseBar = findViewById(R.id.glassDisperse);
+        disperseBar.setProgress(Prefs.glass(this, Prefs.KEY_GLASS_DISPERSE, Prefs.DEF_GLASS_DISPERSE));
+        bindGlassSlider(disperseBar, Prefs.KEY_GLASS_DISPERSE);
+        bounce(overlayButton);
+        bounce(githubLink);
+        bounce(settingsButton);
+        View dock = findViewById(R.id.dock);
+        dock.setTranslationY(300f);
+        dock.animate().translationY(0f).setDuration(600)
+                .setInterpolator(new android.view.animation.OvershootInterpolator())
+                .withEndAction(this::refreshGlass);
 
         loadColorFields();
         findViewById(R.id.btnSaveColors).setOnClickListener(v -> saveColors());
@@ -223,6 +234,21 @@ public class MainActivity extends AppCompatActivity {
             if (text.length() > 4000) text = text.substring(0, 4000);
             log.edit().putString("error", text).commit();
             if (old != null) old.uncaughtException(thread, error);
+        });
+    }
+
+    // Efek membal waktu tombol ditekan
+    private void bounce(View view) {
+        view.setOnTouchListener((v, e) -> {
+            int a = e.getActionMasked();
+            if (a == android.view.MotionEvent.ACTION_DOWN) {
+                v.animate().scaleX(0.85f).scaleY(0.85f).setDuration(100);
+            } else if (a == android.view.MotionEvent.ACTION_UP
+                    || a == android.view.MotionEvent.ACTION_CANCEL) {
+                v.animate().scaleX(1f).scaleY(1f).setDuration(350)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(3f));
+            }
+            return false;
         });
     }
 
@@ -387,6 +413,8 @@ public class MainActivity extends AppCompatActivity {
         Glass.attach(overlayButton, btnFill, btnStroke, 24, 3);
         Glass.attach(button, btnFill, btnStroke, 24, 3);
         Glass.attach(githubLink, btnFill, btnStroke, 24, 3);
+        Glass.attach(settingsButton, btnFill, btnStroke, 24, 3);
+        Glass.attach(findViewById(R.id.dock), btnFill, btnStroke, 36, 2);
 
         Glass.attach(titleText,
                 Prefs.color(this, Prefs.KEY_TITLE_BG, Prefs.DEF_TITLE_BG),
