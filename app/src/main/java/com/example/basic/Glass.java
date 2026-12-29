@@ -31,7 +31,7 @@ public class Glass {
             "uniform shader background;\n" +
             "uniform float2 size;\n" +
             "uniform float depth;\n" +
-            "uniform float reflect;\n" +
+            "uniform float shine;\n" +
             "uniform float edge;\n" +
             "uniform float4 tint;\n" +
             "half4 main(float2 coord) {\n" +
@@ -42,7 +42,7 @@ public class Glass {
             "    float2 shift = -d * rim * depth * size;\n" +
             "    float4 c = background.eval(coord + shift);\n" +
             "    float3 rgb = mix(c.rgb, tint.rgb, tint.a);\n" +
-            "    float glow = (1.0 - uv.y) * reflect * 0.25 * rim;\n" +
+            "    float glow = (1.0 - uv.y) * shine * 0.25 * rim;\n" +
             "    rgb += glow;\n" +
             "    return half4(half3(rgb), 1.0);\n" +
             "}";
@@ -229,7 +229,7 @@ public class Glass {
             rs.setInputShader("background", bs);
             rs.setFloatUniform("size", (float) w, (float) h);
             rs.setFloatUniform("depth", depth);
-            rs.setFloatUniform("reflect", reflect);
+            rs.setFloatUniform("shine", reflect);
             rs.setFloatUniform("edge", edge);
             rs.setFloatUniform("tint",
                     Color.red(fill) / 255f,
