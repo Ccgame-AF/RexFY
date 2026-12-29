@@ -193,7 +193,91 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Warna"
+                android:text="Liquid glass"
+                android:textColor="#EEEEEE"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Kedalaman (seberapa kuat latar dibelokkan)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/glassDepth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="60" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Refleksi (kilau di tepi atas)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/glassReflect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="50" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Ketebalan tepi"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/glassEdge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="40" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Tint (warna dari kotak, 0 sampai 100)"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/glassTint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="0" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Blur kaca"
+                android:textColor="#EEEEEE"
+                android:textSize="14sp" />
+
+            <SeekBar
+                android:id="@+id/glassBlur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="20" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Warna (kode hex, contoh 8CB31D)"
                 android:textColor="#EEEEEE"
                 android:textSize="18sp"
                 android:textStyle="bold" />
