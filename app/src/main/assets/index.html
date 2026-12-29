@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>rexfy</title>
+<style>
+:root{--text:#EEEEEE;--btn:#2D3F0E;--btnLine:#8CB31D;--title:#0A0C09;--titleLine:#1B1F1A;--info:#0A0C09;--infoLine:#1B1F1A;--frost:14px;--tint:.35;--shine:.5;--edge:2px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--text);font-family:system-ui,sans-serif}
+#bg{position:fixed;inset:-24px;z-index:0;filter:blur(var(--bgblur,12px))}
+#bg>*{width:100%;height:100%;object-fit:cover;display:none}
+#bg>.on{display:block}
+#bg-grad{background:linear-gradient(#2D3F0E,#1B1F1A 50%,#0A0C09)}
+#app{position:relative;z-index:1;height:100%;overflow-y:auto;padding:88px 24px 140px}
+.glass{position:relative;border-radius:24px;background:color-mix(in srgb,var(--fill) calc(var(--tint)*100%),transparent);
+  backdrop-filter:blur(var(--frost)) saturate(1.5);-webkit-backdrop-filter:blur(var(--frost)) saturate(1.5);
+  border:var(--edge) solid color-mix(in srgb,var(--line) 75%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--shine)*.7)),inset 0 -12px 24px rgba(255,255,255,calc(var(--shine)*.1)),0 8px 24px rgba(0,0,0,.3)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,calc(var(--shine)*1.2)),rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,calc(var(--shine)*.4)));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.title{--fill:var(--title);--line:var(--titleLine);border-radius:40px;padding:20px;text-align:center;font-size:40px;font-weight:700;margin-bottom:24px}
+.btn{--fill:var(--btn);--line:var(--btnLine);display:block;width:100%;padding:16px;margin-top:16px;text-align:center;font-size:18px;font-weight:600;color:var(--text);text-decoration:none;cursor:pointer;border-radius:30px;border:var(--edge) solid color-mix(in srgb,var(--btnLine) 75%,transparent);background:color-mix(in srgb,var(--btn) calc(var(--tint)*100%),transparent)}
+.info{--fill:var(--info);--line:var(--infoLine);margin-top:28px;padding:20px;font-size:16px;line-height:1.5;white-space:pre-line}
+.gh{--fill:var(--btn);--line:var(--btnLine);display:inline-block;margin:28px auto 0;padding:14px 32px;font-size:18px;color:var(--text);text-decoration:none;cursor:pointer;border-radius:30px}
+.wrap{display:flex;flex-direction:column;align-items:center}
+#gear{position:fixed;top:16px;right:16px;z-index:3;font-size:24px;padding:8px 14px;cursor:pointer;border-radius:30px}
+#panel{position:fixed;inset:0;z-index:5;background:rgba(10,12,9,.94);overflow-y:auto;padding:88px 24px 40px;display:none}
+#panel.open{display:block}
+#panel h2{font-size:24px;margin:0 0 12px}
+#panel h3{font-size:18px;margin:24px 0 8px}
+#panel label{display:block;font-size:14px;margin-top:12px;opacity:.9}
+#panel input[type=text]{width:100%;padding:10px;margin-top:4px;background:#111;color:var(--text);border:1px solid #333;border-radius:10px;font-size:16px}
+#panel input[type=range]{width:100%}
+#panel .row{display:grid;gap:10px;margin-top:10px}
+#panel .tbtn{margin-top:8px}
+</style>
+</head>
+<body>
+<div id="bg">
+  <div id="bg-grad" class="on"></div>
+  <img id="bgImg" alt="">
+  <video id="bgVideo" muted loop playsinline></video>
+</div>
+
+<div id="gear" class="glass" onclick="openPanel()">&#9881;</div>
+
+<div id="app">
+  <div class="wrap">
+    <div class="glass title">rexfy</div>
+
+    <a class="glass btn" id="overlayBtn" onclick="call('toggleOverlay')">tombol melayang on/off</a>
+    <a class="glass btn" id="recordBtn" onclick="call('toggleRecord')" style="display:none">Mulai Rekam</a>
+
+    <div class="glass info">Dibuat oleh Fazlon, dibantu Claude.
+
+Rekam layar ringan untuk HP lama.
+Dibuat pada Desember 2026, dirilis versi 1.0.
+
+Cocok untuk semua chip, termasuk yang low end atau lama.</div>
+
+    <a class="glass gh" onclick="call('openGithub')">github</a>
+  </div>
+</div>
+
+<div id="panel">
+  <h2>Pengaturan</h2>
+
+  <h3>Latar</h3>
+  <a class="glass btn tbtn" onclick="call('pickImage')">Pilih Foto dari Galeri</a>
+  <a class="glass btn tbtn" onclick="call('pickVideo')">Pilih Video dari Galeri</a>
+  <a class="glass btn tbtn" onclick="call('clearBg')">Hapus Latar</a>
+  <label>Blur latar <span id="bgblurV"></span></label>
+  <input type="range" min="0" max="25" id="bgblur" oninput="setNum('bgblur','bgblurV',this.value,'px');save('blur',this.value)">
+
+  <h3>Liquid glass</h3>
+  <label>Blur kaca <span id="frostV"></span></label>
+  <input type="range" min="0" max="30" id="frost" oninput="setNum('frost','frostV',this.value,'px');save('glass_blur',this.value)">
+  <label>Tint (isi kaca) <span id="tintV"></span></label>
+  <input type="range" min="0" max="100" id="tint" oninput="setNum('tint','tintV',this.value,'%');save('glass_tint',this.value)">
+  <label>Refleksi <span id="shineV"></span></label>
+  <input type="range" min="0" max="100" id="shine" oninput="setNum('shine','shineV',this.value,'%');save('glass_reflect',this.value)">
+  <label>Ketebalan tepi <span id="edgeV"></span></label>
+  <input type="range" min="1" max="5" id="edge" oninput="setNum('edge','edgeV',this.value,'px');save('glass_edge',this.value)">
+
+  <h3>Warna (kode hex, contoh 8CB31D)</h3>
+  <div class="row">
+    <label>Warna teks</label><input type="text" id="cText" onchange="color('text','--text',this.value,'glass_text')">
+    <label>Isi tombol</label><input type="text" id="cBtn" onchange="color('btn','--btn',this.value,'glass_btn')">
+    <label>Garis tombol</label><input type="text" id="cBtnLine" onchange="color('btnLine','--btnLine',this.value,'glass_btn_line')">
+    <label>Isi kotak judul</label><input type="text" id="cTitle" onchange="color('title','--title',this.value,'glass_title')">
+    <label>Garis kotak judul</label><input type="text" id="cTitleLine" onchange="color('titleLine','--titleLine',this.value,'glass_title_line')">
+    <label>Isi kotak info</label><input type="text" id="cInfo" onchange="color('info','--info',this.value,'glass_info')">
+    <label>Garis kotak info</label><input type="text" id="cInfoLine" onchange="color('infoLine','--infoLine',this.value,'glass_info_line')">
+  </div>
+
+  <a class="glass btn tbtn" onclick="closePanel()">Tutup</a>
+</div>
+
+<script>
+const root = document.documentElement.style;
+const has = (k) => typeof Android !== 'undefined' && Android[k];
+function call(name, ...args) { if (has(name)) Android[name](...args); }
+function save(key, value) { call('save', key, String(value)); }
+function setNum(id, labelId, value, unit) { document.getElementById(labelId).textContent = value + unit; }
+function color(key, cssVar, hex, storeKey) {
+  const clean = hex.replace('#', '').trim();
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return;
+  root.setProperty(cssVar, '#' + clean.toUpperCase());
+  save(storeKey, clean.toUpperCase());
+}
+function openPanel() { document.getElementById('panel').classList.add('open'); }
+function closePanel() { document.getElementById('panel').classList.remove('open'); }
+
+// Dipanggil dari Java
+window.rexfySetState = (recording, overlayOn) => {
+  const rec = document.getElementById('recordBtn');
+  rec.textContent = recording ? 'Stop Rekam' : 'Mulai Rekam';
+  rec.style.display = 'block';
+  document.getElementById('overlayBtn').textContent = overlayOn ? 'tombol melayang: aktif' : 'tombol melayang on/off';
+};
+window.rexfySetBackground = (uri, isVideo) => {
+  const img = document.getElementById('bgImg');
+  const vid = document.getElementById('bgVideo');
+  const grad = document.getElementById('bg-grad');
+  img.classList.remove('on');
+  vid.classList.remove('on');
+  grad.classList.add('on');
+  if (!uri) return;
+  grad.classList.remove('on');
+  if (isVideo) { vid.src = uri; vid.classList.add('on'); vid.play().catch(() => {}); }
+  else { img.src = uri; img.classList.add('on'); }
+};
+window.rexfySetSettings = (s) => {
+  root.setProperty('--bgblur', s.blur + 'px');
+  root.setProperty('--frost', s.glass_blur + 'px');
+  root.setProperty('--tint', (s.glass_tint / 100).toFixed(2));
+  root.setProperty('--shine', (s.glass_reflect / 100).toFixed(2));
+  root.setProperty('--edge', s.glass_edge + 'px');
+  const set = (id, v) => { document.getElementById(id).value = v; };
+  set('bgblur', s.blur); setNum('bgblur', 'bgblurV', s.blur, 'px');
+  set('frost', s.glass_blur); setNum('frost', 'frostV', s.glass_blur, 'px');
+  set('tint', s.glass_tint); setNum('tint', 'tintV', s.glass_tint, '%');
+  set('shine', s.glass_reflect); setNum('shine', 'shineV', s.glass_reflect, '%');
+  set('edge', s.glass_edge); setNum('edge', 'edgeV', s.glass_edge, 'px');
+  const pairs = [['cText','--text',s.glass_text],['cBtn','--btn',s.glass_btn],['cBtnLine','--btnLine',s.glass_btn_line],
+    ['cTitle','--title',s.glass_title],['cTitleLine','--titleLine',s.glass_title_line],['cInfo','--info',s.glass_info],['cInfoLine','--infoLine',s.glass_info_line]];
+  for (const [id, cssVar, hex] of pairs) {
+    if (!hex) continue;
+    document.getElementById(id).value = hex;
+    root.setProperty(cssVar, '#' + hex);
+  }
+};
+</script>
+</body>
+</html>
