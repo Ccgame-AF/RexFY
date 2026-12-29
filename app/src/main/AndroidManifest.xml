@@ -8,7 +8,7 @@
 
     <application
         android:label="Rexfy"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@drawable/ic_launcher_img"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
 
         <activity android:name=".MainActivity" android:exported="true">
