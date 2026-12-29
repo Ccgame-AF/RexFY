@@ -54,10 +54,19 @@ public class MainActivity extends AppCompatActivity {
 
     private final ActivityResultLauncher<String[]> pickVideo =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                if (uri == null) return;
-                getContentResolver().takePersistableUriPermission(uri,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if (uri == null) {
+                    Toast.makeText(this, "Video tidak dipilih", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                try {
+                    getContentResolver().takePersistableUriPermission(uri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (Exception e) {
+                    Toast.makeText(this, "Izin file gagal: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    return;
+                }
                 Prefs.saveBg(this, uri.toString(), true);
+                Toast.makeText(this, "Video dipasang", Toast.LENGTH_SHORT).show();
                 applyBackground();
             });
 
