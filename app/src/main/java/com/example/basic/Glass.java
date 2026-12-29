@@ -26,8 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Glass {
-    // Shader kaca: kedalaman, refleksi, dan tepi diatur dari pengaturan
-    // Shader kaca: tepi membias, warna pelangi, dan kilau
+    // Shader kaca: tepi membias, interior sedikit gelap, pantulan terang di kiri atas
     private static final String SKSL =
             "uniform shader background;\n" +
             "uniform float2 size;\n" +
@@ -54,10 +53,13 @@ public class Glass {
             "  float3 rgb = float3(background.eval(coord + bend * (1.0 + disperse)).r,\n" +
             "                      background.eval(coord + bend).g,\n" +
             "                      background.eval(coord + bend * (1.0 - disperse)).b);\n" +
+            "  rgb *= 0.78;\n" +
             "  rgb = mix(rgb, tint.rgb, tint.a);\n" +
-            "  float light = abs(dot(n, float2(-0.6, -0.8)));\n" +
-            "  rgb += rim * rim * rim * rim * light * shine * 0.8;\n" +
-            "  return half4(half3(rgb), 1.0);\n" +
+            "  float lit = dot(n, float2(-0.7, -0.7));\n" +
+            "  float rimPow = rim * rim * rim;\n" +
+            "  rgb += rimPow * max(lit, 0.0) * shine * 0.9;\n" +
+            "  rgb -= rimPow * max(-lit, 0.0) * 0.35;\n" +
+            "  return half4(half3(clamp(rgb, 0.0, 1.0)), 1.0);\n" +
             "}\n";
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
@@ -91,7 +93,7 @@ public class Glass {
                     invalidateHosts();
                 }
             }
-            handler.postDelayed(this, 50); // 20 kali sedetik
+            handler.postDelayed(this, 50);
         }
     };
 
@@ -213,18 +215,17 @@ public class Glass {
             path.reset();
             path.addRoundRect(rect, radius, radius, Path.Direction.CW);
 
-            // 1. Isi kotak: latar yang dibelokkan. Kalau tidak didukung, tidak digambar apa-apa
+            // 1. Isi kotak: latar yang dibelokkan, atau warna gelap kalau tidak didukung
             if (Build.VERSION.SDK_INT >= 33 && frame != null && source != null) {
                 drawRefracted(canvas, bounds.width(), bounds.height());
-            }
-
-            else {
+            } else {
                 fillPaint.setStyle(Paint.Style.FILL);
+                fillPaint.setShader(null);
                 fillPaint.setColor(withAlpha(0x66, fill));
                 canvas.drawPath(path, fillPaint);
             }
 
-            // 2. Garis tepi tipis dengan warna kotak, memudar ke bawah
+            // 2. Garis tepi tipis dengan warna kotak
             strokePaint.setStyle(Paint.Style.STROKE);
             strokePaint.setStrokeWidth(strokePx);
             strokePaint.setColor(withAlpha(0xBB, stroke));
