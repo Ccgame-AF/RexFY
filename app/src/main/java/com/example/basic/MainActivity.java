@@ -204,6 +204,7 @@ public class MainActivity extends AppCompatActivity {
         final String last = log.getString("error", null);
         if (last != null) {
             log.edit().remove("error").apply();
+            Prefs.clearBg(this); // latar dilepas supaya app tidak crash berulang
             new android.app.AlertDialog.Builder(this)
                     .setTitle("Error terakhir")
                     .setMessage(last)
