@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Glass {
-    // Shader kaca: tepi membias, interior sedikit gelap, pantulan terang di kiri atas
+    // Shader kaca: tepi lebih tebal, pantulan terang kiri atas, bayangan kanan bawah
     private static final String SKSL =
             "uniform shader background;\n" +
             "uniform float2 size;\n" +
@@ -44,7 +44,7 @@ public class Glass {
             "  float2 b = size * 0.5;\n" +
             "  float2 p = coord - b;\n" +
             "  float r = min(radius, min(b.x, b.y));\n" +
-            "  float band = max(1.0, edge * min(size.x, size.y) * 2.0);\n" +
+            "  float band = max(1.0, edge * min(size.x, size.y) * 3.5);\n" +
             "  float rim = clamp(1.0 + box(p, b, r) / band, 0.0, 1.0);\n" +
             "  float2 n = float2(box(p + float2(1.0, 0.0), b, r) - box(p - float2(1.0, 0.0), b, r),\n" +
             "                    box(p + float2(0.0, 1.0), b, r) - box(p - float2(0.0, 1.0), b, r));\n" +
@@ -53,12 +53,12 @@ public class Glass {
             "  float3 rgb = float3(background.eval(coord + bend * (1.0 + disperse)).r,\n" +
             "                      background.eval(coord + bend).g,\n" +
             "                      background.eval(coord + bend * (1.0 - disperse)).b);\n" +
-            "  rgb *= 0.78;\n" +
+            "  rgb *= 0.72;\n" +
             "  rgb = mix(rgb, tint.rgb, tint.a);\n" +
             "  float lit = dot(n, float2(-0.7, -0.7));\n" +
-            "  float rimPow = rim * rim * rim;\n" +
-            "  rgb += rimPow * max(lit, 0.0) * shine * 0.9;\n" +
-            "  rgb -= rimPow * max(-lit, 0.0) * 0.35;\n" +
+            "  float rimPow = rim * rim;\n" +
+            "  rgb += rimPow * max(lit, 0.0) * shine * 2.0;\n" +
+            "  rgb -= rimPow * max(-lit, 0.0) * 0.7;\n" +
             "  return half4(half3(clamp(rgb, 0.0, 1.0)), 1.0);\n" +
             "}\n";
 
