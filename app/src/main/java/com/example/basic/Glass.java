@@ -34,6 +34,7 @@ public class Glass {
             "uniform float2 size;\n" +
             "uniform float2 halfSize;\n" +
             "uniform float radius;\n" +
+            "uniform float fieldRadius;\n" +
             "uniform float bevel;\n" +
             "uniform float bendAmount;\n" +
             "uniform float disperse;\n" +
@@ -48,8 +49,8 @@ public class Glass {
             "    float2 p = coord - size * 0.5;\n" +
             "    float d = box(p, halfSize, radius);\n" +
             "    float edge = clamp(1.0 + d / bevel, 0.0, 1.0);\n" +
-            "    float2 n = float2(box(p + float2(1.0, 0.0), halfSize, radius) - box(p - float2(1.0, 0.0), halfSize, radius),\n" +
-            "                      box(p + float2(0.0, 1.0), halfSize, radius) - box(p - float2(0.0, 1.0), halfSize, radius));\n" +
+            "    float2 n = float2(box(p + float2(1.0, 0.0), halfSize, fieldRadius) - box(p - float2(1.0, 0.0), halfSize, fieldRadius),\n" +
+            "                      box(p + float2(0.0, 1.0), halfSize, fieldRadius) - box(p - float2(0.0, 1.0), halfSize, fieldRadius));\n" +
             "    n = normalize(n + float2(0.0001));\n" +
             "    float2 bend = -n * bendAmount * pow(edge, 1.6);\n" +
             "    float3 rgb = float3(background.eval(coord + bend * (1.0 + disperse)).r,\n" +
@@ -257,12 +258,15 @@ public class Glass {
             float bevel = Math.max(2f, edge * Math.min(w, h) * 2f);
             float bendAmount = bevel * depth * 12f;
             float r = Math.min(radius, Math.min(w, h) / 2f);
+            // Arah tepi dihitung dengan sudut yang minimal selebar tepi membelok, supaya tidak ada garis di sudut
+            float fieldR = Math.min(Math.max(r, bevel), Math.min(w, h) / 2f - 0.5f);
 
             RuntimeShader rs = new RuntimeShader(SKSL);
             rs.setInputShader("background", bs);
             rs.setFloatUniform("size", (float) w, (float) h);
             rs.setFloatUniform("halfSize", w / 2f, h / 2f);
             rs.setFloatUniform("radius", r);
+            rs.setFloatUniform("fieldRadius", fieldR);
             rs.setFloatUniform("bevel", bevel);
             rs.setFloatUniform("bendAmount", bendAmount);
             rs.setFloatUniform("disperse", disperse);
