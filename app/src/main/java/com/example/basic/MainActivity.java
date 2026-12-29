@@ -2,7 +2,7 @@ package com.example.basic;
 
 import android.Manifest;
 import android.content.Intent;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
@@ -312,20 +312,9 @@ public class MainActivity extends AppCompatActivity {
                 Prefs.color(this, Prefs.KEY_INFO_STROKE, Prefs.DEF_INFO_STROKE), 24, 3));
     }
 
-    // Kotak kaca: isi transparan dengan kilau terang di sudut kiri atas, garis tepi tipis
-    private GradientDrawable box(int fill, int stroke, int radiusDp, int strokeDp) {
-        float density = getResources().getDisplayMetrics().density;
-        GradientDrawable d = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{withAlpha(0x55, 0xFFFFFF), withAlpha(0x22, fill)});
-        d.setShape(GradientDrawable.RECTANGLE);
-        d.setCornerRadius(radiusDp * density);
-        d.setStroke((int) (strokeDp * density), withAlpha(0xB0, stroke));
-        return d;
-    }
-
-    private static int withAlpha(int alpha, int rgb) {
-        return (alpha << 24) | (rgb & 0x00FFFFFF);
+    // Semua kotak sekarang memakai gaya kaca dari Glass.java
+    private Drawable box(int fill, int stroke, int radiusDp, int strokeDp) {
+        return Glass.make(this, fill, stroke, radiusDp, strokeDp);
     }
 
     @Override
