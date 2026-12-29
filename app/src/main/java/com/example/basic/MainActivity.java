@@ -64,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setupCrashLog();
 
         // Layar penuh: sembunyikan bar atas dan bawah
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -194,6 +195,34 @@ public class MainActivity extends AppCompatActivity {
         applyBackground();
         applyColors();
         applyBlur();
+    }
+
+    // Mencatat error saat crash, lalu menampilkannya waktu app dibuka lagi
+    private void setupCrashLog() {
+        final android.content.SharedPreferences log =
+                getApplicationContext().getSharedPreferences("crash_log", MODE_PRIVATE);
+        final String last = log.getString("error", null);
+        if (last != null) {
+            log.edit().remove("error").apply();
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Error terakhir")
+                    .setMessage(last)
+                    .setPositiveButton("Salin", (d, w) -> {
+                        android.content.ClipboardManager clip = (android.content.ClipboardManager)
+                                getSystemService(CLIPBOARD_SERVICE);
+                        clip.setPrimaryClip(android.content.ClipData.newPlainText("error", last));
+                    })
+                    .setNegativeButton("Tutup", null)
+                    .show();
+        }
+        final Thread.UncaughtExceptionHandler old = Thread.getDefaultUncaughtExceptionHandler();
+        if (old != null && old.getClass().getName().contains("MainActivity")) return;
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            String text = android.util.Log.getStackTraceString(error);
+            if (text.length() > 4000) text = text.substring(0, 4000);
+            log.edit().putString("error", text).commit();
+            if (old != null) old.uncaughtException(thread, error);
+        });
     }
 
     // Menghubungkan lima slider kaca ke Prefs dan Glass
