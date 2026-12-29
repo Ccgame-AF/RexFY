@@ -2,7 +2,6 @@ package com.example.basic;
 
 import android.Manifest;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
@@ -157,7 +156,9 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             @Override public void onStartTrackingTouch(SeekBar s) {}
-            @Override public void onStopTrackingTouch(SeekBar s) {}
+            @Override public void onStopTrackingTouch(SeekBar s) {
+                refreshGlass();
+            }
         });
 
         loadColorFields();
@@ -166,6 +167,7 @@ public class MainActivity extends AppCompatActivity {
         bgVideo.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override public void onSurfaceTextureAvailable(android.graphics.SurfaceTexture s, int w, int h) {
                 startVideo(new Surface(s));
+                refreshGlass();
             }
             @Override public void onSurfaceTextureSizeChanged(android.graphics.SurfaceTexture s, int w, int h) {}
             @Override public boolean onSurfaceTextureDestroyed(android.graphics.SurfaceTexture s) {
@@ -174,6 +176,11 @@ public class MainActivity extends AppCompatActivity {
             }
             @Override public void onSurfaceTextureUpdated(android.graphics.SurfaceTexture s) {}
         });
+
+        // Kaca perlu tahu ukuran latar, jadi diperbarui setiap latar selesai diukur
+        View.OnLayoutChangeListener relayout = (v, l, t, r, b, ol, ot, or, ob) -> refreshGlass();
+        bgImage.addOnLayoutChangeListener(relayout);
+        bgVideo.addOnLayoutChangeListener(relayout);
 
         applyBackground();
         applyColors();
@@ -200,6 +207,7 @@ public class MainActivity extends AppCompatActivity {
         String uri = Prefs.bgUri(this);
         if (uri == null) {
             applyBlur();
+            refreshGlass();
             return;
         }
         if (Prefs.bgIsVideo(this)) {
@@ -216,6 +224,14 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         applyBlur();
+        refreshGlass();
+    }
+
+    // Mengirim latar yang sekarang ke kotak kaca
+    private void refreshGlass() {
+        String uri = Prefs.bgUri(this);
+        boolean video = Prefs.bgIsVideo(this);
+        Glass.setSource(this, video ? bgVideo : bgImage, uri, video, Prefs.blur(this));
     }
 
     private void startVideo(Surface surface) {
@@ -244,7 +260,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Blur hanya bisa di Android 12 ke atas
+    // Blur latar (Android 12 ke atas)
     private void applyBlur() {
         int radius = Prefs.blur(this);
         if (Build.VERSION.SDK_INT >= 31) {
@@ -299,22 +315,17 @@ public class MainActivity extends AppCompatActivity {
 
         int btnFill = Prefs.color(this, Prefs.KEY_BUTTON_BG, Prefs.DEF_BUTTON_BG);
         int btnStroke = Prefs.color(this, Prefs.KEY_BUTTON_STROKE, Prefs.DEF_BUTTON_STROKE);
-        overlayButton.setBackground(box(btnFill, btnStroke, 24, 3));
-        button.setBackground(box(btnFill, btnStroke, 24, 3));
-        githubLink.setBackground(box(btnFill, btnStroke, 24, 3));
+        Glass.attach(overlayButton, btnFill, btnStroke, 24, 3);
+        Glass.attach(button, btnFill, btnStroke, 24, 3);
+        Glass.attach(githubLink, btnFill, btnStroke, 24, 3);
 
-        titleText.setBackground(box(
+        Glass.attach(titleText,
                 Prefs.color(this, Prefs.KEY_TITLE_BG, Prefs.DEF_TITLE_BG),
-                Prefs.color(this, Prefs.KEY_TITLE_STROKE, Prefs.DEF_TITLE_STROKE), 40, 4));
+                Prefs.color(this, Prefs.KEY_TITLE_STROKE, Prefs.DEF_TITLE_STROKE), 40, 4);
 
-        infoText.setBackground(box(
+        Glass.attach(infoText,
                 Prefs.color(this, Prefs.KEY_INFO_BG, Prefs.DEF_INFO_BG),
-                Prefs.color(this, Prefs.KEY_INFO_STROKE, Prefs.DEF_INFO_STROKE), 24, 3));
-    }
-
-    // Semua kotak sekarang memakai gaya kaca dari Glass.java
-    private Drawable box(int fill, int stroke, int radiusDp, int strokeDp) {
-        return Glass.make(this, fill, stroke, radiusDp, strokeDp);
+                Prefs.color(this, Prefs.KEY_INFO_STROKE, Prefs.DEF_INFO_STROKE), 24, 3);
     }
 
     @Override
@@ -331,6 +342,7 @@ public class MainActivity extends AppCompatActivity {
         if (Prefs.bgIsVideo(this) && player == null && bgVideo.isAvailable()) {
             startVideo(new Surface(bgVideo.getSurfaceTexture()));
         }
+        refreshGlass();
     }
 
     @Override
