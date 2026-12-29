@@ -6,6 +6,7 @@ import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ImageDecoder;
+import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -74,8 +75,9 @@ public class Glass {
     public static void attach(View host, int fill, int stroke, int radiusDp, int strokeDp) {
         float density = host.getResources().getDisplayMetrics().density;
         if (!hosts.contains(host)) hosts.add(host);
+        // Garis tepi dibuat setengah dari ukuran sebelumnya
         host.setBackground(new GlassDrawable(host, fill, stroke,
-                radiusDp * density, strokeDp * density));
+                radiusDp * density, strokeDp * density * 0.5f));
     }
 
     // Dipanggil saat latar, blur, atau ukuran layar berubah
@@ -159,6 +161,7 @@ public class Glass {
         private final float radius;
         private final float strokePx;
         private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint overlayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
         private final RectF rect = new RectF();
@@ -181,6 +184,7 @@ public class Glass {
             path.reset();
             path.addRoundRect(rect, radius, radius, Path.Direction.CW);
 
+            // 1. Isi kotak: latar yang dibelokkan, atau warna polos jika tidak didukung
             boolean drawn = false;
             if (Build.VERSION.SDK_INT >= 33 && frame != null && source != null) {
                 drawn = drawRefracted(canvas, bounds.width(), bounds.height());
@@ -192,11 +196,24 @@ public class Glass {
                 canvas.drawPath(path, fillPaint);
             }
 
-            strokePaint.setShader(null);
+            // 2. Gradien isi: atas berwarna sesuai kotak, bawah transparan
+            overlayPaint.setStyle(Paint.Style.FILL);
+            overlayPaint.setShader(new LinearGradient(
+                    0, bounds.top, 0, bounds.bottom,
+                    new int[]{withAlpha(0x90, fill), withAlpha(0x00, fill)},
+                    null, Shader.TileMode.CLAMP));
+            canvas.drawPath(path, overlayPaint);
+            overlayPaint.setShader(null);
+
+            // 3. Garis tepi: atas berwarna, bawah transparan
             strokePaint.setStyle(Paint.Style.STROKE);
             strokePaint.setStrokeWidth(strokePx);
-            strokePaint.setColor(withAlpha(0xCC, stroke));
+            strokePaint.setShader(new LinearGradient(
+                    0, bounds.top, 0, bounds.bottom,
+                    new int[]{withAlpha(0xDD, stroke), withAlpha(0x00, stroke)},
+                    null, Shader.TileMode.CLAMP));
             canvas.drawPath(path, strokePaint);
+            strokePaint.setShader(null);
         }
 
         @RequiresApi(33)
