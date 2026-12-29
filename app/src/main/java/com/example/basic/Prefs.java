@@ -27,6 +27,19 @@ public class Prefs {
     public static final String DEF_INFO_BG = "0A0C09";
     public static final String DEF_INFO_STROKE = "1B1F1A";
 
+    // Pengaturan liquid glass, nilai 0 sampai 100
+    public static final String KEY_GLASS_DEPTH = "glass_depth";
+    public static final String KEY_GLASS_REFLECT = "glass_reflect";
+    public static final String KEY_GLASS_EDGE = "glass_edge";
+    public static final String KEY_GLASS_TINT = "glass_tint";
+    public static final String KEY_GLASS_BLUR = "glass_blur";
+
+    public static final int DEF_GLASS_DEPTH = 60;
+    public static final int DEF_GLASS_REFLECT = 50;
+    public static final int DEF_GLASS_EDGE = 40;
+    public static final int DEF_GLASS_TINT = 0;
+    public static final int DEF_GLASS_BLUR = 20;
+
     private static SharedPreferences sp(Context c) {
         return c.getSharedPreferences(NAME, Context.MODE_PRIVATE);
     }
@@ -72,6 +85,15 @@ public class Prefs {
 
     public static void clearBg(Context c) {
         sp(c).edit().remove(KEY_BG_URI).remove(KEY_BG_IS_VIDEO).apply();
+    }
+
+    // Mengambil nilai pengaturan kaca (0 sampai 100)
+    public static int glass(Context c, String key, int def) {
+        return sp(c).getInt(key, def);
+    }
+
+    public static void saveGlass(Context c, String key, int value) {
+        sp(c).edit().putInt(key, value).apply();
     }
 
     private static Integer parseHex(String input) {
