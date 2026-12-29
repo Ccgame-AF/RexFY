@@ -6,7 +6,6 @@ import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ImageDecoder;
-import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -27,20 +26,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Glass {
-    // Shader kaca: membelokkan latar di sekitar tepi kotak dan memberi kilau tipis di tepinya
+    // Shader kaca: kedalaman, refleksi, dan tepi diatur dari pengaturan
     private static final String SKSL =
             "uniform shader background;\n" +
             "uniform float2 size;\n" +
-            "uniform float strength;\n" +
+            "uniform float depth;\n" +
+            "uniform float reflect;\n" +
+            "uniform float edge;\n" +
             "uniform float4 tint;\n" +
             "half4 main(float2 coord) {\n" +
             "    float2 uv = coord / size;\n" +
             "    float2 d = uv - 0.5;\n" +
-            "    float edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));\n" +
-            "    float rim = 1.0 - smoothstep(0.0, 0.2, edge);\n" +
-            "    float2 shift = -d * rim * strength * size;\n" +
+            "    float e = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));\n" +
+            "    float rim = 1.0 - smoothstep(0.0, edge, e);\n" +
+            "    float2 shift = -d * rim * depth * size;\n" +
             "    float4 c = background.eval(coord + shift);\n" +
-            "    float3 rgb = mix(c.rgb, tint.rgb, tint.a) + rim * 0.22;\n" +
+            "    float3 rgb = mix(c.rgb, tint.rgb, tint.a);\n" +
+            "    float glow = (1.0 - uv.y) * reflect * 0.25 * rim;\n" +
+            "    rgb += glow;\n" +
             "    return half4(half3(rgb), 1.0);\n" +
             "}";
 
@@ -53,6 +56,13 @@ public class Glass {
     private static int sourceBlur;
     private static Bitmap frame;
     private static Context appCtx;
+
+    // Pengaturan kaca, diisi dari Prefs
+    private static float depth = 0.06f;
+    private static float reflect = 0.5f;
+    private static float edge = 0.2f;
+    private static float tintAmount = 0.0f;
+    private static int glassBlur = 20;
 
     // Mengambil gambar video tiap 150 ms untuk latar kaca
     private static final Runnable tick = new Runnable() {
@@ -71,11 +81,20 @@ public class Glass {
         }
     };
 
+    // Membaca nilai pengaturan (0 sampai 100) dan mengubahnya ke skala shader
+    public static void loadSettings(Context c) {
+        depth = Prefs.glass(c, Prefs.KEY_GLASS_DEPTH, Prefs.DEF_GLASS_DEPTH) / 1000f;
+        reflect = Prefs.glass(c, Prefs.KEY_GLASS_REFLECT, Prefs.DEF_GLASS_REFLECT) / 100f;
+        edge = 0.05f + Prefs.glass(c, Prefs.KEY_GLASS_EDGE, Prefs.DEF_GLASS_EDGE) / 500f;
+        tintAmount = Prefs.glass(c, Prefs.KEY_GLASS_TINT, Prefs.DEF_GLASS_TINT) / 100f;
+        glassBlur = Prefs.glass(c, Prefs.KEY_GLASS_BLUR, Prefs.DEF_GLASS_BLUR);
+        invalidateHosts();
+    }
+
     // Memasang efek kaca ke sebuah kotak (TextView atau Button)
     public static void attach(View host, int fill, int stroke, int radiusDp, int strokeDp) {
         float density = host.getResources().getDisplayMetrics().density;
         if (!hosts.contains(host)) hosts.add(host);
-        // Garis tepi dibuat setengah dari ukuran sebelumnya
         host.setBackground(new GlassDrawable(host, fill, stroke,
                 radiusDp * density, strokeDp * density * 0.5f));
     }
@@ -107,9 +126,9 @@ public class Glass {
         invalidateHosts();
     }
 
-    // Skala latar untuk blur: makin besar nilai blur, makin kecil gambarnya, lalu diperbesar lagi
+    // Skala latar untuk blur kaca: makin besar nilai, makin kecil gambarnya, lalu diperbesar lagi
     private static float scale() {
-        return 1f / (1f + sourceBlur * 0.12f);
+        return 1f / (1f + glassBlur * 0.12f);
     }
 
     private static int frameW() {
@@ -149,10 +168,6 @@ public class Glass {
         for (View v : hosts) v.invalidate();
     }
 
-    private static int withAlpha(int alpha, int rgb) {
-        return (alpha << 24) | (rgb & 0x00FFFFFF);
-    }
-
     // Gambar kotak kaca: membaca latar di posisi kotak, lalu dibelokkan lewat shader
     static class GlassDrawable extends Drawable {
         private final View host;
@@ -161,7 +176,6 @@ public class Glass {
         private final float radius;
         private final float strokePx;
         private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint overlayPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
         private final RectF rect = new RectF();
@@ -184,40 +198,20 @@ public class Glass {
             path.reset();
             path.addRoundRect(rect, radius, radius, Path.Direction.CW);
 
-            // 1. Isi kotak: latar yang dibelokkan, atau warna polos jika tidak didukung
-            boolean drawn = false;
+            // 1. Isi kotak: latar yang dibelokkan. Kalau tidak didukung, tidak digambar apa-apa
             if (Build.VERSION.SDK_INT >= 33 && frame != null && source != null) {
-                drawn = drawRefracted(canvas, bounds.width(), bounds.height());
-            }
-            if (!drawn) {
-                fillPaint.setShader(null);
-                fillPaint.setStyle(Paint.Style.FILL);
-                fillPaint.setColor(withAlpha(0xB0, fill));
-                canvas.drawPath(path, fillPaint);
+                drawRefracted(canvas, bounds.width(), bounds.height());
             }
 
-            // 2. Gradien isi: atas berwarna sesuai kotak, bawah transparan
-            overlayPaint.setStyle(Paint.Style.FILL);
-            overlayPaint.setShader(new LinearGradient(
-                    0, bounds.top, 0, bounds.bottom,
-                    new int[]{withAlpha(0x90, fill), withAlpha(0x00, fill)},
-                    null, Shader.TileMode.CLAMP));
-            canvas.drawPath(path, overlayPaint);
-            overlayPaint.setShader(null);
-
-            // 3. Garis tepi: atas berwarna, bawah transparan
+            // 2. Garis tepi tipis dengan warna kotak, memudar ke bawah
             strokePaint.setStyle(Paint.Style.STROKE);
             strokePaint.setStrokeWidth(strokePx);
-            strokePaint.setShader(new LinearGradient(
-                    0, bounds.top, 0, bounds.bottom,
-                    new int[]{withAlpha(0xDD, stroke), withAlpha(0x00, stroke)},
-                    null, Shader.TileMode.CLAMP));
+            strokePaint.setColor(withAlpha(0xBB, stroke));
             canvas.drawPath(path, strokePaint);
-            strokePaint.setShader(null);
         }
 
         @RequiresApi(33)
-        private boolean drawRefracted(Canvas canvas, int w, int h) {
+        private void drawRefracted(Canvas canvas, int w, int h) {
             host.getLocationInWindow(hostPos);
             source.getLocationInWindow(bgPos);
             float ox = hostPos[0] - bgPos[0];
@@ -234,18 +228,19 @@ public class Glass {
             RuntimeShader rs = new RuntimeShader(SKSL);
             rs.setInputShader("background", bs);
             rs.setFloatUniform("size", (float) w, (float) h);
-            rs.setFloatUniform("strength", 0.06f);
+            rs.setFloatUniform("depth", depth);
+            rs.setFloatUniform("reflect", reflect);
+            rs.setFloatUniform("edge", edge);
             rs.setFloatUniform("tint",
                     Color.red(fill) / 255f,
                     Color.green(fill) / 255f,
                     Color.blue(fill) / 255f,
-                    0.2f);
+                    tintAmount);
 
             fillPaint.setStyle(Paint.Style.FILL);
             fillPaint.setShader(rs);
             canvas.drawPath(path, fillPaint);
             fillPaint.setShader(null);
-            return true;
         }
 
         @Override
@@ -258,5 +253,9 @@ public class Glass {
         public int getOpacity() {
             return android.graphics.PixelFormat.TRANSLUCENT;
         }
+    }
+
+    private static int withAlpha(int alpha, int rgb) {
+        return (alpha << 24) | (rgb & 0x00FFFFFF);
     }
 }
