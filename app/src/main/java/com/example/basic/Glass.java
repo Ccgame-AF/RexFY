@@ -35,7 +35,7 @@ public class Glass {
             "uniform float2 halfSize;\n" +
             "uniform float radius;\n" +
             "uniform float bevel;\n" +
-            "uniform float refract;\n" +
+            "uniform float bendAmount;\n" +
             "uniform float disperse;\n" +
             "uniform float shine;\n" +
             "uniform float darken;\n" +
@@ -51,7 +51,7 @@ public class Glass {
             "    float2 n = float2(box(p + float2(1.0, 0.0), halfSize, radius) - box(p - float2(1.0, 0.0), halfSize, radius),\n" +
             "                      box(p + float2(0.0, 1.0), halfSize, radius) - box(p - float2(0.0, 1.0), halfSize, radius));\n" +
             "    n = normalize(n + float2(0.0001));\n" +
-            "    float2 bend = -n * refract * pow(edge, 1.6);\n" +
+            "    float2 bend = -n * bendAmount * pow(edge, 1.6);\n" +
             "    float3 rgb = float3(background.eval(coord + bend * (1.0 + disperse)).r,\n" +
             "                        background.eval(coord + bend).g,\n" +
             "                        background.eval(coord + bend * (1.0 - disperse)).b);\n" +
@@ -255,7 +255,7 @@ public class Glass {
 
             // Lebar tepi membelok (bevel) mengikuti ukuran kotak, dan pembelokan mengikuti kedalaman
             float bevel = Math.max(2f, edge * Math.min(w, h) * 2f);
-            float refract = bevel * depth * 12f;
+            float bendAmount = bevel * depth * 12f;
             float r = Math.min(radius, Math.min(w, h) / 2f);
 
             RuntimeShader rs = new RuntimeShader(SKSL);
@@ -264,7 +264,7 @@ public class Glass {
             rs.setFloatUniform("halfSize", w / 2f, h / 2f);
             rs.setFloatUniform("radius", r);
             rs.setFloatUniform("bevel", bevel);
-            rs.setFloatUniform("refract", refract);
+            rs.setFloatUniform("bendAmount", bendAmount);
             rs.setFloatUniform("disperse", disperse);
             rs.setFloatUniform("shine", reflect);
             rs.setFloatUniform("darken", 0.78f);
