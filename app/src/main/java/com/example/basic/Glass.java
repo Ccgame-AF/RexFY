@@ -88,8 +88,7 @@ public class Glass {
                 Bitmap b = tv.getBitmap(frameW(), frameH());
                 if (b != null) {
                     frame = b;
-                    disperse = Prefs.glass(c, Prefs.KEY_GLASS_DISPERSE, Prefs.DEF_GLASS_DISPERSE) / 200f;
-        invalidateHosts();
+                    invalidateHosts();
                 }
             }
             handler.postDelayed(this, 150);
@@ -103,6 +102,7 @@ public class Glass {
         edge = 0.05f + Prefs.glass(c, Prefs.KEY_GLASS_EDGE, Prefs.DEF_GLASS_EDGE) / 500f;
         tintAmount = Prefs.glass(c, Prefs.KEY_GLASS_TINT, Prefs.DEF_GLASS_TINT) / 100f;
         glassBlur = Prefs.glass(c, Prefs.KEY_GLASS_BLUR, Prefs.DEF_GLASS_BLUR);
+        disperse = Prefs.glass(c, Prefs.KEY_GLASS_DISPERSE, Prefs.DEF_GLASS_DISPERSE) / 200f;
         invalidateHosts();
     }
 
