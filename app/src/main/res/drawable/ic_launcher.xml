@@ -7,9 +7,16 @@
 
     <path
         android:fillColor="#2D3F0E"
-        android:pathData="M24,0 H84 Q108,0 108,24 V84 Q108,108 84,108 H24 Q0,108 0,84 V24 Q0,0 24,0 Z" />
+        android:pathData="M12,0 H96 Q108,0 108,12 V96 Q108,108 96,108 H12 Q0,108 0,96 V12 Q0,0 12,0 Z" />
 
     <path
         android:fillColor="#8CB31D"
-        android:pathData="M42.5,38.5 Q44,35 47.5,36.5 L71,48.5 Q75,50.5 75,54 Q75,57.5 71,59.5 L47.5,71.5 Q44,73 42.5,69.5 Q41,66 41,64 L41,44 Q41,42 42.5,38.5 Z" />
+        android:pathData="M37,34 Q33,36 33,40 V70 Q33,75 37.5,73 L70,57 Q74,55 70,53 L37,34 Z" />
+
+    <path
+        android:strokeColor="#8CB31D"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M56,62 L76,84" />
 </vector>
