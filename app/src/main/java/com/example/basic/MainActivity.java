@@ -446,9 +446,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
-        if (player != null && player.isPlaying()) {
-            player.pause();
-        }
+        // Video latar tetap jalan walau app di belakang (saat rekam), jadi tidak di-pause
     }
 
     @Override
