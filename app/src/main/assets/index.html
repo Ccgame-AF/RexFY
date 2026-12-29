@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>rexfy</title>
 <style>
-:root{--text:#EEEEEE;--btn:#2D3F0E;--btnLine:#8CB31D;--title:#0A0C09;--titleLine:#1B1F1A;--info:#0A0C09;--infoLine:#1B1F1A;--frost:14px;--tint:.35;--shine:.5;--edge:2px}
+:root{--text:#EEEEEE;--btn:#2D3F0E;--btnLine:#8CB31D;--title:#0A0C09;--titleLine:#1B1F1A;--info:#0A0C09;--infoLine:#1B1F1A;--frost:14px;--tint:.35;--shine:.5;--edge:2px;--bgblur:0px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--text);font-family:system-ui,sans-serif}
-#bg{position:fixed;inset:-24px;z-index:0;filter:blur(var(--bgblur,12px))}
+#bg{position:fixed;inset:0;z-index:0;filter:blur(var(--bgblur))}
 #bg>*{width:100%;height:100%;object-fit:cover;display:none}
 #bg>.on{display:block}
 #bg-grad{background:linear-gradient(#2D3F0E,#1B1F1A 50%,#0A0C09)}
@@ -72,17 +72,17 @@ Cocok untuk semua chip, termasuk yang low end atau lama.</div>
   <a class="glass btn tbtn" onclick="call('pickVideo')">Pilih Video dari Galeri</a>
   <a class="glass btn tbtn" onclick="call('clearBg')">Hapus Latar</a>
   <label>Blur latar <span id="bgblurV"></span></label>
-  <input type="range" min="0" max="25" id="bgblur" oninput="setNum('bgblur','bgblurV',this.value,'px');save('blur',this.value)">
+  <input type="range" min="0" max="25" id="bgblur" oninput="live('--bgblur',this.value,'px');setNum('bgblur','bgblurV',this.value,'px');save('blur',this.value)">
 
   <h3>Liquid glass</h3>
   <label>Blur kaca <span id="frostV"></span></label>
-  <input type="range" min="0" max="30" id="frost" oninput="setNum('frost','frostV',this.value,'px');save('glass_blur',this.value)">
+  <input type="range" min="0" max="30" id="frost" oninput="live('--frost',this.value,'px');setNum('frost','frostV',this.value,'px');save('glass_blur',this.value)">
   <label>Tint (isi kaca) <span id="tintV"></span></label>
-  <input type="range" min="0" max="100" id="tint" oninput="setNum('tint','tintV',this.value,'%');save('glass_tint',this.value)">
+  <input type="range" min="0" max="100" id="tint" oninput="live('--tint',(this.value/100).toFixed(2),'');setNum('tint','tintV',this.value,'%');save('glass_tint',this.value)">
   <label>Refleksi <span id="shineV"></span></label>
-  <input type="range" min="0" max="100" id="shine" oninput="setNum('shine','shineV',this.value,'%');save('glass_reflect',this.value)">
+  <input type="range" min="0" max="100" id="shine" oninput="live('--shine',(this.value/100).toFixed(2),'');setNum('shine','shineV',this.value,'%');save('glass_reflect',this.value)">
   <label>Ketebalan tepi <span id="edgeV"></span></label>
-  <input type="range" min="1" max="5" id="edge" oninput="setNum('edge','edgeV',this.value,'px');save('glass_edge',this.value)">
+  <input type="range" min="1" max="5" id="edge" oninput="live('--edge',this.value,'px');setNum('edge','edgeV',this.value,'px');save('glass_edge',this.value)">
 
   <h3>Warna (kode hex, contoh 8CB31D)</h3>
   <div class="row">
@@ -103,6 +103,7 @@ const root = document.documentElement.style;
 const has = (k) => typeof Android !== 'undefined' && Android[k];
 function call(name, ...args) { if (has(name)) Android[name](...args); }
 function save(key, value) { call('save', key, String(value)); }
+function live(cssVar, value, unit) { root.setProperty(cssVar, value + unit); }
 function setNum(id, labelId, value, unit) { document.getElementById(labelId).textContent = value + unit; }
 function color(key, cssVar, hex, storeKey) {
   const clean = hex.replace('#', '').trim();
