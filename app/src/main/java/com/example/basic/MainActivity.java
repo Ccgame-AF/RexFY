@@ -37,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
     private ImageView bgImage;
     private TextureView bgVideo;
     private SeekBar blurSeek;
+    private SeekBar glassDepth, glassReflect, glassEdge, glassTint, glassBlur;
     private MediaPlayer player;
 
     private EditText colorText, colorButtonBg, colorButtonStroke,
@@ -85,6 +86,12 @@ public class MainActivity extends AppCompatActivity {
         bgImage = findViewById(R.id.bgImage);
         bgVideo = findViewById(R.id.bgVideo);
         blurSeek = findViewById(R.id.blurSeek);
+
+        glassDepth = findViewById(R.id.glassDepth);
+        glassReflect = findViewById(R.id.glassReflect);
+        glassEdge = findViewById(R.id.glassEdge);
+        glassTint = findViewById(R.id.glassTint);
+        glassBlur = findViewById(R.id.glassBlur);
 
         colorText = findViewById(R.id.colorText);
         colorButtonBg = findViewById(R.id.colorButtonBg);
@@ -161,6 +168,8 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        setupGlassSliders();
+
         loadColorFields();
         findViewById(R.id.btnSaveColors).setOnClickListener(v -> saveColors());
 
@@ -185,6 +194,36 @@ public class MainActivity extends AppCompatActivity {
         applyBackground();
         applyColors();
         applyBlur();
+    }
+
+    // Menghubungkan lima slider kaca ke Prefs dan Glass
+    private void setupGlassSliders() {
+        glassDepth.setProgress(Prefs.glass(this, Prefs.KEY_GLASS_DEPTH, Prefs.DEF_GLASS_DEPTH));
+        glassReflect.setProgress(Prefs.glass(this, Prefs.KEY_GLASS_REFLECT, Prefs.DEF_GLASS_REFLECT));
+        glassEdge.setProgress(Prefs.glass(this, Prefs.KEY_GLASS_EDGE, Prefs.DEF_GLASS_EDGE));
+        glassTint.setProgress(Prefs.glass(this, Prefs.KEY_GLASS_TINT, Prefs.DEF_GLASS_TINT));
+        glassBlur.setProgress(Prefs.glass(this, Prefs.KEY_GLASS_BLUR, Prefs.DEF_GLASS_BLUR));
+
+        bindGlassSlider(glassDepth, Prefs.KEY_GLASS_DEPTH);
+        bindGlassSlider(glassReflect, Prefs.KEY_GLASS_REFLECT);
+        bindGlassSlider(glassEdge, Prefs.KEY_GLASS_EDGE);
+        bindGlassSlider(glassTint, Prefs.KEY_GLASS_TINT);
+        bindGlassSlider(glassBlur, Prefs.KEY_GLASS_BLUR);
+    }
+
+    private void bindGlassSlider(SeekBar bar, String key) {
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
+                if (fromUser) {
+                    Prefs.saveGlass(MainActivity.this, key, p);
+                    Glass.loadSettings(MainActivity.this);
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) {}
+            @Override public void onStopTrackingTouch(SeekBar s) {
+                refreshGlass();
+            }
+        });
     }
 
     private void openSettings() {
@@ -342,6 +381,7 @@ public class MainActivity extends AppCompatActivity {
         if (Prefs.bgIsVideo(this) && player == null && bgVideo.isAvailable()) {
             startVideo(new Surface(bgVideo.getSurfaceTexture()));
         }
+        Glass.loadSettings(this);
         refreshGlass();
     }
 
