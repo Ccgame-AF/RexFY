@@ -25,41 +25,43 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+// Kaca ini disederhanakan dari liquid-glass oleh Bilal Gursen (lisensi MIT,
+// github.com/bilalgursen/liquid-glass). Pembelokan tepi, warna pelangi, tint,
+// interior gelap, dan kilau tepi diambil dari shader aslinya.
 public class Glass {
-    // Shader kaca: tepi lebih tebal, pantulan terang kiri atas, bayangan kanan bawah
     private static final String SKSL =
             "uniform shader background;\n" +
             "uniform float2 size;\n" +
-            "uniform float depth;\n" +
-            "uniform float shine;\n" +
-            "uniform float edge;\n" +
+            "uniform float2 halfSize;\n" +
             "uniform float radius;\n" +
+            "uniform float bevel;\n" +
+            "uniform float refract;\n" +
             "uniform float disperse;\n" +
+            "uniform float shine;\n" +
+            "uniform float darken;\n" +
             "uniform float4 tint;\n" +
             "float box(float2 p, float2 b, float r) {\n" +
-            "  float2 q = abs(p) - b + r;\n" +
-            "  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;\n" +
+            "    float2 q = abs(p) - b + r;\n" +
+            "    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;\n" +
             "}\n" +
             "half4 main(float2 coord) {\n" +
-            "  float2 b = size * 0.5;\n" +
-            "  float2 p = coord - b;\n" +
-            "  float r = min(radius, min(b.x, b.y));\n" +
-            "  float band = max(1.0, edge * min(size.x, size.y) * 3.5);\n" +
-            "  float rim = clamp(1.0 + box(p, b, r) / band, 0.0, 1.0);\n" +
-            "  float2 n = float2(box(p + float2(1.0, 0.0), b, r) - box(p - float2(1.0, 0.0), b, r),\n" +
-            "                    box(p + float2(0.0, 1.0), b, r) - box(p - float2(0.0, 1.0), b, r));\n" +
-            "  n = normalize(n + float2(0.0001));\n" +
-            "  float2 bend = -n * rim * rim * depth * 12.0 * band;\n" +
-            "  float3 rgb = float3(background.eval(coord + bend * (1.0 + disperse)).r,\n" +
-            "                      background.eval(coord + bend).g,\n" +
-            "                      background.eval(coord + bend * (1.0 - disperse)).b);\n" +
-            "  rgb *= 0.72;\n" +
-            "  rgb = mix(rgb, tint.rgb, tint.a);\n" +
-            "  float lit = dot(n, float2(-0.7, -0.7));\n" +
-            "  float rimPow = rim * rim;\n" +
-            "  rgb += rimPow * max(lit, 0.0) * shine * 2.0;\n" +
-            "  rgb -= rimPow * max(-lit, 0.0) * 0.7;\n" +
-            "  return half4(half3(clamp(rgb, 0.0, 1.0)), 1.0);\n" +
+            "    float2 p = coord - size * 0.5;\n" +
+            "    float d = box(p, halfSize, radius);\n" +
+            "    float edge = clamp(1.0 + d / bevel, 0.0, 1.0);\n" +
+            "    float2 n = float2(box(p + float2(1.0, 0.0), halfSize, radius) - box(p - float2(1.0, 0.0), halfSize, radius),\n" +
+            "                      box(p + float2(0.0, 1.0), halfSize, radius) - box(p - float2(0.0, 1.0), halfSize, radius));\n" +
+            "    n = normalize(n + float2(0.0001));\n" +
+            "    float2 bend = -n * refract * pow(edge, 1.6);\n" +
+            "    float3 rgb = float3(background.eval(coord + bend * (1.0 + disperse)).r,\n" +
+            "                        background.eval(coord + bend).g,\n" +
+            "                        background.eval(coord + bend * (1.0 - disperse)).b);\n" +
+            "    rgb *= darken;\n" +
+            "    rgb = mix(rgb, tint.rgb, tint.a);\n" +
+            "    float rim = edge * edge * edge;\n" +
+            "    float lit = dot(n, float2(-0.7071, -0.7071));\n" +
+            "    rgb += rim * max(lit, 0.0) * shine * 1.2;\n" +
+            "    rgb -= rim * max(-lit, 0.0) * 0.35;\n" +
+            "    return half4(half3(clamp(rgb, 0.0, 1.0)), 1.0);\n" +
             "}\n";
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
@@ -185,6 +187,10 @@ public class Glass {
         for (View v : hosts) v.invalidate();
     }
 
+    private static int withAlpha(int alpha, int rgb) {
+        return (alpha << 24) | (rgb & 0x00FFFFFF);
+    }
+
     // Gambar kotak kaca: membaca latar di posisi kotak, lalu dibelokkan lewat shader
     static class GlassDrawable extends Drawable {
         private final View host;
@@ -219,8 +225,8 @@ public class Glass {
             if (Build.VERSION.SDK_INT >= 33 && frame != null && source != null) {
                 drawRefracted(canvas, bounds.width(), bounds.height());
             } else {
-                fillPaint.setStyle(Paint.Style.FILL);
                 fillPaint.setShader(null);
+                fillPaint.setStyle(Paint.Style.FILL);
                 fillPaint.setColor(withAlpha(0x66, fill));
                 canvas.drawPath(path, fillPaint);
             }
@@ -247,14 +253,21 @@ public class Glass {
             BitmapShader bs = new BitmapShader(frame, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
             bs.setLocalMatrix(m);
 
+            // Lebar tepi membelok (bevel) mengikuti ukuran kotak, dan pembelokan mengikuti kedalaman
+            float bevel = Math.max(2f, edge * Math.min(w, h) * 2f);
+            float refract = bevel * depth * 12f;
+            float r = Math.min(radius, Math.min(w, h) / 2f);
+
             RuntimeShader rs = new RuntimeShader(SKSL);
             rs.setInputShader("background", bs);
             rs.setFloatUniform("size", (float) w, (float) h);
-            rs.setFloatUniform("depth", depth);
-            rs.setFloatUniform("shine", reflect);
-            rs.setFloatUniform("edge", edge);
-            rs.setFloatUniform("radius", radius);
+            rs.setFloatUniform("halfSize", w / 2f, h / 2f);
+            rs.setFloatUniform("radius", r);
+            rs.setFloatUniform("bevel", bevel);
+            rs.setFloatUniform("refract", refract);
             rs.setFloatUniform("disperse", disperse);
+            rs.setFloatUniform("shine", reflect);
+            rs.setFloatUniform("darken", 0.78f);
             rs.setFloatUniform("tint",
                     Color.red(fill) / 255f,
                     Color.green(fill) / 255f,
@@ -277,9 +290,5 @@ public class Glass {
         public int getOpacity() {
             return android.graphics.PixelFormat.TRANSLUCENT;
         }
-    }
-
-    private static int withAlpha(int alpha, int rgb) {
-        return (alpha << 24) | (rgb & 0x00FFFFFF);
     }
 }
