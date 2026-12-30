@@ -3,10 +3,12 @@ package com.example.basic;
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -45,13 +47,16 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Layar penuh: sembunyikan bar atas dan bawah
+        // Layar penuh: status bar dan navigation bar transparan, aplikasi menggambar di belakangnya
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 28) {
+            getWindow().getAttributes().layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        WindowInsetsControllerCompat insets =
-                new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
-        insets.hide(WindowInsetsCompat.Type.systemBars());
-        insets.setSystemBarsBehavior(
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        hideBars();
 
         setContentView(R.layout.activity_main);
         prefs = getSharedPreferences("rexfy_prefs", MODE_PRIVATE);
@@ -82,6 +87,21 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    // Menyembunyikan status bar dan navigation bar, sampai layar digeser dari tepinya
+    private void hideBars() {
+        WindowInsetsControllerCompat insets =
+                new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+        insets.hide(WindowInsetsCompat.Type.systemBars());
+        insets.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideBars();
     }
 
     // Mengirim pengaturan dan status ke halaman
@@ -194,7 +214,6 @@ public class MainActivity extends AppCompatActivity {
                                 : Prefs.KEY_GLASS_EDGE, v).apply();
                         break;
                     default:
-                        // Warna: disimpan dengan kunci yang sama dengan Prefs
                         String prefKey = key.equals("glass_text") ? Prefs.KEY_TEXT
                                 : key.equals("glass_btn") ? Prefs.KEY_BUTTON_BG
                                 : key.equals("glass_btn_line") ? Prefs.KEY_BUTTON_STROKE
