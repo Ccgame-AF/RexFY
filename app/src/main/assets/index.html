@@ -20,19 +20,31 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--text)
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
   background:linear-gradient(160deg,rgba(255,255,255,calc(var(--shine)*1.2)),rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,calc(var(--shine)*.4)));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* Interaksi tekan: mengecil saat ditekan, memantul kembali saat dilepas */
+.press{transition:transform .45s cubic-bezier(.2,.9,.3,1.25),filter .3s ease,box-shadow .3s ease;will-change:transform;cursor:pointer;user-select:none;-webkit-user-select:none}
+.press:active,.press.down{transform:scale(.955);filter:brightness(1.12);transition-duration:.09s,.09s,.09s}
+.press:active::after,.press.down::after{opacity:1}
+.press::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s ease;
+  background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.22),rgba(255,255,255,0) 60%)}
 .title{--fill:var(--title);--line:var(--titleLine);border-radius:40px;padding:20px;text-align:center;font-size:40px;font-weight:700;margin-bottom:24px}
-.btn{--fill:var(--btn);--line:var(--btnLine);display:block;width:100%;padding:16px;margin-top:16px;text-align:center;font-size:18px;font-weight:600;color:var(--text);text-decoration:none;cursor:pointer;border-radius:30px;border:var(--edge) solid color-mix(in srgb,var(--btnLine) 75%,transparent);background:color-mix(in srgb,var(--btn) calc(var(--tint)*100%),transparent)}
+.btn{--fill:var(--btn);--line:var(--btnLine);display:block;width:100%;padding:16px;margin-top:16px;text-align:center;font-size:18px;font-weight:600;color:var(--text);text-decoration:none;border-radius:30px;border:var(--edge) solid color-mix(in srgb,var(--btnLine) 75%,transparent);background:color-mix(in srgb,var(--btn) calc(var(--tint)*100%),transparent)}
 .info{--fill:var(--info);--line:var(--infoLine);margin-top:28px;padding:20px;font-size:16px;line-height:1.5;white-space:pre-line}
-.gh{--fill:var(--btn);--line:var(--btnLine);display:inline-block;margin:28px auto 0;padding:14px 32px;font-size:18px;color:var(--text);text-decoration:none;cursor:pointer;border-radius:30px}
+.gh{--fill:var(--btn);--line:var(--btnLine);display:inline-block;margin:28px auto 0;padding:14px 32px;font-size:18px;color:var(--text);text-decoration:none;border-radius:30px}
 .wrap{display:flex;flex-direction:column;align-items:center}
-#gear{position:fixed;top:16px;right:16px;z-index:3;font-size:24px;padding:8px 14px;cursor:pointer;border-radius:30px}
-#panel{position:fixed;inset:0;z-index:5;background:rgba(10,12,9,.94);overflow-y:auto;padding:88px 24px 40px;display:none}
+.wrap>.btn{width:100%}
+#gear{position:fixed;top:16px;right:16px;z-index:3;font-size:24px;padding:8px 14px;border-radius:30px}
+/* Label yang berganti (teks tombol rekam) memudar dan naik sedikit */
+.swap{animation:swap .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+#panel{position:fixed;inset:0;z-index:5;background:rgba(10,12,9,.94);overflow-y:auto;padding:88px 24px 40px;display:none;opacity:0;transition:opacity .3s ease}
 #panel.open{display:block}
+#panel.show{opacity:1}
 #panel h2{font-size:24px;margin:0 0 12px}
 #panel h3{font-size:18px;margin:24px 0 8px}
 #panel label{display:block;font-size:14px;margin-top:12px;opacity:.9}
-#panel input[type=text]{width:100%;padding:10px;margin-top:4px;background:#111;color:var(--text);border:1px solid #333;border-radius:10px;font-size:16px}
-#panel input[type=range]{width:100%}
+#panel input[type=text]{width:100%;padding:10px;margin-top:4px;background:#111;color:var(--text);border:1px solid #333;border-radius:10px;font-size:16px;transition:border-color .25s ease,box-shadow .25s ease}
+#panel input[type=text]:focus{outline:none;border-color:var(--btnLine);box-shadow:0 0 0 3px rgba(140,179,29,.25)}
+#panel input[type=range]{width:100%;accent-color:var(--btnLine)}
 #panel .row{display:grid;gap:10px;margin-top:10px}
 #panel .tbtn{margin-top:8px}
 </style>
@@ -44,23 +56,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--text)
   <video id="bgVideo" muted loop playsinline></video>
 </div>
 
-<div id="gear" class="glass" onclick="openPanel()">&#9881;</div>
+<div id="gear" class="glass press" onclick="openPanel()">&#9881;</div>
 
 <div id="app">
   <div class="wrap">
-    <div class="glass title">rexfy</div>
+    <div class="glass title press">rexfy</div>
 
-    <a class="glass btn" id="overlayBtn" onclick="call('toggleOverlay')">tombol melayang on/off</a>
-    <a class="glass btn" id="recordBtn" onclick="call('toggleRecord')" style="display:none">Mulai Rekam</a>
+    <a class="glass btn press" id="overlayBtn" onclick="call('toggleOverlay')">tombol melayang on/off</a>
+    <a class="glass btn press" id="recordBtn" onclick="call('toggleRecord')" style="display:none">Mulai Rekam</a>
 
-    <div class="glass info">Dibuat oleh Fazlon, dibantu Claude.
+    <div class="glass info press">Dibuat oleh Fazlon, dibantu Claude.
 
 Rekam layar ringan untuk HP lama.
 Dibuat pada Desember 2026, dirilis versi 1.0.
 
 Cocok untuk semua chip, termasuk yang low end atau lama.</div>
 
-    <a class="glass gh" onclick="call('openGithub')">github</a>
+    <a class="glass gh press" onclick="call('openGithub')">github</a>
   </div>
 </div>
 
@@ -68,9 +80,9 @@ Cocok untuk semua chip, termasuk yang low end atau lama.</div>
   <h2>Pengaturan</h2>
 
   <h3>Latar</h3>
-  <a class="glass btn tbtn" onclick="call('pickImage')">Pilih Foto dari Galeri</a>
-  <a class="glass btn tbtn" onclick="call('pickVideo')">Pilih Video dari Galeri</a>
-  <a class="glass btn tbtn" onclick="call('clearBg')">Hapus Latar</a>
+  <a class="glass btn tbtn press" onclick="call('pickImage')">Pilih Foto dari Galeri</a>
+  <a class="glass btn tbtn press" onclick="call('pickVideo')">Pilih Video dari Galeri</a>
+  <a class="glass btn tbtn press" onclick="call('clearBg')">Hapus Latar</a>
   <label>Blur latar <span id="bgblurV"></span></label>
   <input type="range" min="0" max="25" id="bgblur" oninput="live('--bgblur',this.value,'px');setNum('bgblur','bgblurV',this.value,'px');save('blur',this.value)">
 
@@ -95,7 +107,7 @@ Cocok untuk semua chip, termasuk yang low end atau lama.</div>
     <label>Garis kotak info</label><input type="text" id="cInfoLine" onchange="color('infoLine','--infoLine',this.value,'glass_info_line')">
   </div>
 
-  <a class="glass btn tbtn" onclick="closePanel()">Tutup</a>
+  <a class="glass btn tbtn press" onclick="closePanel()">Tutup</a>
 </div>
 
 <script>
@@ -111,15 +123,50 @@ function color(key, cssVar, hex, storeKey) {
   root.setProperty(cssVar, '#' + clean.toUpperCase());
   save(storeKey, clean.toUpperCase());
 }
-function openPanel() { document.getElementById('panel').classList.add('open'); }
-function closePanel() { document.getElementById('panel').classList.remove('open'); }
+function openPanel() {
+  const p = document.getElementById('panel');
+  p.classList.add('open');
+  requestAnimationFrame(() => p.classList.add('show'));
+}
+function closePanel() {
+  const p = document.getElementById('panel');
+  p.classList.remove('show');
+  setTimeout(() => p.classList.remove('open'), 300);
+}
+
+// Posisi sentuhan untuk cahaya kecil di dalam elemen yang ditekan
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('.press');
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--px', ((e.clientX - r.left) / r.width * 100) + '%');
+  el.style.setProperty('--py', ((e.clientY - r.top) / r.height * 100) + '%');
+  el.classList.add('down');
+});
+const release = () => document.querySelectorAll('.press.down').forEach((el) => el.classList.remove('down'));
+document.addEventListener('pointerup', release);
+document.addEventListener('pointercancel', release);
+document.addEventListener('pointerleave', release);
 
 // Dipanggil dari Java
 window.rexfySetState = (recording, overlayOn) => {
   const rec = document.getElementById('recordBtn');
-  rec.textContent = recording ? 'Stop Rekam' : 'Mulai Rekam';
+  const label = recording ? 'Stop Rekam' : 'Mulai Rekam';
+  if (rec.textContent !== label) {
+    rec.textContent = label;
+    rec.classList.remove('swap');
+    void rec.offsetWidth;
+    rec.classList.add('swap');
+  }
   rec.style.display = 'block';
-  document.getElementById('overlayBtn').textContent = overlayOn ? 'tombol melayang: aktif' : 'tombol melayang on/off';
+  const ov = document.getElementById('overlayBtn');
+  const ovLabel = overlayOn ? 'tombol melayang: aktif' : 'tombol melayang on/off';
+  if (ov.textContent !== ovLabel) {
+    ov.textContent = ovLabel;
+    ov.classList.remove('swap');
+    void ov.offsetWidth;
+    ov.classList.add('swap');
+  }
 };
 window.rexfySetBackground = (uri, isVideo) => {
   const img = document.getElementById('bgImg');
