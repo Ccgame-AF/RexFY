@@ -1,6 +1,7 @@
 package com.example.basic;
 
 import android.Manifest;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -43,15 +44,11 @@ public class MainActivity extends AppCompatActivity {
                 pushState();
             });
 
-    // Memilih rekaman yang mau diproses 2X, lalu langsung memulai prosesnya
+    // Memilih rekaman, lalu menanyakan mode (HD dan frame gen) sebelum proses dimulai
     private final ActivityResultLauncher<String[]> pickRecording =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
                 if (uri == null) return;
-                Intent edit = new Intent(this, EditService.class);
-                edit.setAction(EditService.ACTION_START);
-                edit.putExtra(EditService.EXTRA_INPUT, uri.toString());
-                edit.putExtra(EditService.EXTRA_HEIGHT, 1440);
-                startForegroundService(edit);
+                showEditChoices(uri.toString());
             });
 
     @Override
@@ -98,6 +95,23 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    // Pilihan proses: resolusi 2X tetap, dan frame gen 2X, 3X, atau 4X (menjadi 60, 90, 120 fps)
+    private void showEditChoices(String input) {
+        String[] labels = {"Frame gen 2X (60 fps)", "Frame gen 3X (90 fps)", "Frame gen 4X (120 fps)"};
+        int[] multipliers = {2, 3, 4};
+        new AlertDialog.Builder(this)
+                .setTitle("Pilih frame gen")
+                .setItems(labels, (dialog, which) -> {
+                    Intent edit = new Intent(this, EditService.class);
+                    edit.setAction(EditService.ACTION_START);
+                    edit.putExtra(EditService.EXTRA_INPUT, input);
+                    edit.putExtra(EditService.EXTRA_FRAME_GEN, multipliers[which]);
+                    startForegroundService(edit);
+                })
+                .setNegativeButton("Batal", null)
+                .show();
     }
 
     // Menyembunyikan status bar dan navigation bar, sampai layar digeser dari tepinya
@@ -187,7 +201,7 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> openUrl("https://github.com/Ccgame-AF/RexFY/releases"));
         }
 
-        // Tombol "Uji proses video": pilih rekaman dulu, lalu proses 2X dimulai
+        // Tombol "Uji proses video": pilih rekaman, lalu pilih mode frame gen
         @JavascriptInterface
         public void testEdit() {
             runOnUiThread(() -> pickRecording.launch(new String[]{"video/*"}));
