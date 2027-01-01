@@ -42,6 +42,7 @@ public class EditService extends Service {
     public static final String EXTRA_HEIGHT = "height";
     // Alamat rekaman yang dipilih pengguna (content://...)
     public static final String EXTRA_INPUT = "input";
+    public static final String EXTRA_FRAME_GEN = "frame_gen";
     // Tidak dipakai lagi, tetap ada agar kode lama di MainActivity bisa dikompilasi
     public static final String EXTRA_TOTAL = "total";
 
