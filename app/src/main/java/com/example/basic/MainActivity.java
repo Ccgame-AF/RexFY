@@ -43,6 +43,17 @@ public class MainActivity extends AppCompatActivity {
                 pushState();
             });
 
+    // Memilih rekaman yang mau diproses 2X, lalu langsung memulai prosesnya
+    private final ActivityResultLauncher<String[]> pickRecording =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null) return;
+                Intent edit = new Intent(this, EditService.class);
+                edit.setAction(EditService.ACTION_START);
+                edit.putExtra(EditService.EXTRA_INPUT, uri.toString());
+                edit.putExtra(EditService.EXTRA_HEIGHT, 1440);
+                startForegroundService(edit);
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -176,15 +187,10 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> openUrl("https://github.com/Ccgame-AF/RexFY/releases"));
         }
 
-        // Tes layanan latar belakang: menjalankan EditService selama beberapa detik
+        // Tombol "Uji proses video": pilih rekaman dulu, lalu proses 2X dimulai
         @JavascriptInterface
         public void testEdit() {
-            runOnUiThread(() -> {
-                Intent edit = new Intent(MainActivity.this, EditService.class);
-                edit.setAction(EditService.ACTION_START);
-                edit.putExtra(EditService.EXTRA_TOTAL, 100);
-                startForegroundService(edit);
-            });
+            runOnUiThread(() -> pickRecording.launch(new String[]{"video/*"}));
         }
 
         @JavascriptInterface
