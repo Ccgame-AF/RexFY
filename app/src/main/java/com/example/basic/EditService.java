@@ -6,12 +6,12 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.ContentUris;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -29,6 +29,10 @@ import androidx.media3.transformer.ExportResult;
 import androidx.media3.transformer.ProgressHolder;
 import androidx.media3.transformer.Transformer;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,13 +44,15 @@ public class EditService extends Service {
     public static final String EXTRA_TOTAL = "total";
 
     private static final String CHANNEL = "edit";
+    private static final String FOLDER = "Download/Rekam/2X resolution";
     private static final int PROGRESS_ID = 2;
     private static final int DONE_ID = 3;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ProgressHolder holder = new ProgressHolder();
     private Transformer transformer;
-    private String outPath = "";
+    private String tempPath = "";
+    private String outName = "";
     private boolean finished;
 
     private final Runnable tick = new Runnable() {
@@ -115,9 +121,9 @@ public class EditService extends Service {
     }
 
     private void start(Uri input, int height) {
-        File dir = getExternalFilesDir(Environment.DIRECTORY_MOVIES);
-        if (dir == null) dir = getFilesDir();
-        outPath = new File(dir, "hd_" + System.currentTimeMillis() + ".mp4").getAbsolutePath();
+        // Ditulis dulu ke cache aplikasi, lalu disalin ke Download/Rekam/2X resolution setelah selesai
+        outName = "rekam_2x_" + System.currentTimeMillis() + ".mp4";
+        tempPath = new File(getCacheDir(), outName).getAbsolutePath();
 
         // Tinggi tujuan (1440 = 2X dari 720p). Lebarnya mengikuti perbandingan layar.
         Presentation scale = Presentation.createForHeight(height);
@@ -132,22 +138,53 @@ public class EditService extends Service {
                 .addListener(new Transformer.Listener() {
                     @Override
                     public void onCompleted(Composition composition, ExportResult result) {
-                        finish(true, outPath);
+                        saveInBackground();
                     }
 
                     @Override
                     public void onError(Composition composition, ExportResult result, ExportException e) {
+                        new File(tempPath).delete();
                         finish(false, "Gagal: " + e.getMessage());
                     }
                 })
                 .build();
-        transformer.start(item, outPath);
+        transformer.start(item, tempPath);
         main.post(tick);
+    }
+
+    // Menyalin hasil dari cache ke Download/Rekam/2X resolution, di thread terpisah (file bisa besar)
+    private void saveInBackground() {
+        new Thread(() -> {
+            boolean ok = copyToDownloads(new File(tempPath), outName);
+            new File(tempPath).delete();
+            main.post(() -> finish(ok, ok ? FOLDER + "/" + outName : "Gagal menyimpan ke Download"));
+        }, "edit-save").start();
+    }
+
+    private boolean copyToDownloads(File src, String name) {
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Downloads.DISPLAY_NAME, name);
+        values.put(MediaStore.Downloads.MIME_TYPE, "video/mp4");
+        values.put(MediaStore.Downloads.RELATIVE_PATH, FOLDER);
+        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+        if (uri == null) return false;
+        try (InputStream in = new FileInputStream(src);
+             OutputStream out = getContentResolver().openOutputStream(uri)) {
+            if (out == null) return false;
+            byte[] buffer = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+            return true;
+        } catch (IOException e) {
+            getContentResolver().delete(uri, null, null);
+            return false;
+        }
     }
 
     private void cancel() {
         if (finished) return;
         if (transformer != null) transformer.cancel();
+        if (tempPath != null && !tempPath.isEmpty()) new File(tempPath).delete();
         finish(false, "Dibatalkan");
     }
 
