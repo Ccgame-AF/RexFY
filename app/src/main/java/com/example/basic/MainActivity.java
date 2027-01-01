@@ -176,6 +176,17 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> openUrl("https://github.com/Ccgame-AF/RexFY/releases"));
         }
 
+        // Tes layanan latar belakang: menjalankan EditService selama beberapa detik
+        @JavascriptInterface
+        public void testEdit() {
+            runOnUiThread(() -> {
+                Intent edit = new Intent(MainActivity.this, EditService.class);
+                edit.setAction(EditService.ACTION_START);
+                edit.putExtra(EditService.EXTRA_TOTAL, 100);
+                startForegroundService(edit);
+            });
+        }
+
         @JavascriptInterface
         public void pickImage() {
             runOnUiThread(() -> pickImage.launch(new String[]{"image/*"}));
