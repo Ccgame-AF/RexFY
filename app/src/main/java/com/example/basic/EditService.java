@@ -40,6 +40,8 @@ public class EditService extends Service {
     public static final String ACTION_START = "EDIT_START";
     public static final String ACTION_CANCEL = "EDIT_CANCEL";
     public static final String EXTRA_HEIGHT = "height";
+    // Alamat rekaman yang dipilih pengguna (content://...)
+    public static final String EXTRA_INPUT = "input";
     // Tidak dipakai lagi, tetap ada agar kode lama di MainActivity bisa dikompilasi
     public static final String EXTRA_TOTAL = "total";
 
@@ -95,7 +97,9 @@ public class EditService extends Service {
         }
 
         int height = intent.getIntExtra(EXTRA_HEIGHT, 1440);
-        Uri input = latestRecording();
+        // Rekaman yang dipilih pengguna; kalau tidak ada, pakai rekaman terbaru
+        String chosen = intent.getStringExtra(EXTRA_INPUT);
+        Uri input = chosen != null ? Uri.parse(chosen) : latestRecording();
         if (input == null) {
             finish(false, "Belum ada rekaman di Download/Rekam");
             return START_NOT_STICKY;
@@ -104,7 +108,7 @@ public class EditService extends Service {
         return START_NOT_STICKY;
     }
 
-    // Rekaman terbaru yang disimpan Rexfy di Download/Rekam
+    // Rekaman terbaru yang disimpan Rexfy di Download/Rekam (cadangan)
     private Uri latestRecording() {
         Uri collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
         String[] columns = {MediaStore.Downloads._ID};
